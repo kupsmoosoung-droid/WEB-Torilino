@@ -1,0 +1,250 @@
+/**
+ * SANGGAR SENI TORILINO - DATA MANAGEMENT STORE
+ * Handles default data state, localStorage persistence, and CRUD sync
+ */
+
+const TORILINO_DEFAULT_DATA = {
+  identity: {
+    brandName: "TORILINO",
+    brandSubtitle: "Sanggar Seni • Sigi Sulteng",
+    logoUrl: "assets/images/logo.jpg",
+    heroTitle: "Melestarikan Marwah Adat, Merayakan Harmoni Torilino",
+    heroSubtitle: "Selamat datang di gerbang resmi Sanggar Seni Torilino. Dari Desa Tinggede, Kabupaten Sigi, kami merawat pusaka tradisi leluhur tanah Kaili melalui keanggunan gerak tari, magisnya dawai dan tabuhan Kakula, serta karya seni kontemporer generasi penerus bangsa.",
+    stats: {
+      pementasan: "50+",
+      karyaCipta: "25+",
+      generasiMuda: "100+"
+    }
+  },
+  tentang: {
+    tag: "Filosofi & Nilai Luhur",
+    title: "Tentang Sanggar Seni Torilino",
+    subtitle: "Memaknai jejak peradaban tanah Kaili sebagai jembatan persaudaraan, keindahan estetika, dan dedikasi abadi bagi bumi pertiwi Sulawesi Tengah.",
+    falsafahTitle: "Makna \"To Rilino\"",
+    falsafahDesc: "\"To Rilino\" dalam bahasa Kaili bermakna \"Manusia di Muka Bumi\" — pengingat bahwa manusia hidup selaras menjaga alam, adat, dan seni.",
+    mainText1: "Sanggar Seni Torilino berkedudukan di Desa Tinggede, Kecamatan Marawola, Kabupaten Sigi, Sulawesi Tengah.",
+    mainText2: "Berakar dari kepedulian mendalam terhadap kelestarian seni karuhun suku Kaili yang kaya akan filosofi kehidupan, Sanggar Seni Torilino hadir sebagai wadah berkumpulnya para empu tradisi, penari muda, musisi etnik, dan pegiat kebudayaan. Kami meyakini bahwa kesenian bukan sekadar tontonan, melainkan tuntunan batin yang mempererat persaudaraan Nosarara Nosabatutu (Bersaudara dan Bersatu).",
+    mainText3: "Melalui karya tari tradisi, tabuhan genta Kakula, seruling bambu Lalove, hingga teater kreasi kontemporer, Torilino konsisten mengibarkan panji kebudayaan Sulawesi Tengah di kancah daerah maupun panggung nasional.",
+    values: [
+      {
+        icon: "🌿",
+        title: "Pelestarian Murni",
+        desc: "Menjaga keaslian ragam gerak tarian sakral dan tata tabuh musik tradisi Kaili tanpa kehilangan pakem leluhur."
+      },
+      {
+        icon: "✨",
+        title: "Inovasi & Kreasi",
+        desc: "Melahirkan karya-karya tari kreasi baru yang segar dan relevan dengan generasi muda era masa kini."
+      },
+      {
+        icon: "🤝",
+        title: "Semangat Nosarara",
+        desc: "Menjadikan sanggar sebagai rumah kebersamaan, toleransi, dan gotong royong bagi seluruh lapisan masyarakat."
+      },
+      {
+        icon: "🎓",
+        title: "Pendidikan Generasi",
+        desc: "Mendidik anak-anak dan remaja agar memiliki karakter beradab dan kecintaan mendalam pada tanah kelahirannya."
+      }
+    ]
+  },
+  karya: [
+    {
+      id: "mokambu",
+      title: "Tari Mokambu & Peule Cinde",
+      category: "tari-tradisi",
+      categoryLabel: "Tari Tradisi Kaili",
+      image: "assets/images/hero-dance.jpg",
+      shortDesc: "Tarian adat penyambutan tamu agung suku Kaili dengan taburan beras kuning dan bunga sebagai lambang doa keselamatan dan penghormatan tulus.",
+      fullDesc: "Tari Mokambu merupakan tarian sakral dan penuh kehormatan dalam tradisi suku Kaili di Sulawesi Tengah. Gerakan lembut dan penuh wibawa melambangkan ketulusan masyarakat Kaili dalam menyambut tamu kehormatan serta memanjatkan doa keselamatan bagi semesta.",
+      details: [
+        { label: "Asal Tradisi", value: "Lembah Palu & Kabupaten Sigi" },
+        { label: "Busana Khas", value: "Baju Nggembe & Sarung Donggala (Bomba)" },
+        { label: "Iringan Musik", value: "Ansambel Kakula, Lalove, & Tabuhan Gimba" },
+        { label: "Durasi Pertunjukan", value: "8 - 15 Menit" }
+      ]
+    },
+    {
+      id: "kakula",
+      title: "Ansambel Kakula Ogo Sigi",
+      category: "musik-kakula",
+      categoryLabel: "Musik Tradisi & Kakula",
+      image: "assets/images/musik-kakula.jpg",
+      shortDesc: "Harmonisasi genta kuningan Kakula yang berpadu dengan hembusan magis seruling bambu Lalove dan detak ritmis kendang Gimba khas tanah Kaili.",
+      fullDesc: "Kakula adalah alat musik gong pencon khas Sulawesi Tengah yang dimainkan secara ritmis dan melodis. Di Sanggar Seni Torilino, instrumen Kakula dipadukan harmonis dengan seruling bambu Lalove berdaya magis dan tabuhan Gimba yang bergelora.",
+      details: [
+        { label: "Formasi Pemusik", value: "5 - 8 Musisi Tradisi Berpengalaman" },
+        { label: "Instrumen", value: "Kakula Pencon, Lalove, Gimba, Bawa" },
+        { label: "Penggunaan Acara", value: "Festival, Resepsi Kenegaraan, & Adat" },
+        { label: "Repertoar", value: "Nggurinda, Pomonte, & Komposisi Torilino" }
+      ]
+    },
+    {
+      id: "pontanu",
+      title: "Tari Pontanu & Pamonte",
+      category: "tari-kreasi",
+      categoryLabel: "Tari Kreasi Baru",
+      image: "assets/images/tari-solo.jpg",
+      shortDesc: "Karya tari penuh kelenturan gerak yang menuturkan keuletan gadis penenun sutra Donggala serta keceriaan para pemetik padi di hamparan persawahan Sigi.",
+      fullDesc: "Menggambarkan ketekunan perempuan Kaili dalam menenun kain sutra khas Donggala serta rasa syukur para petani saat menuai padi di lembah subur Sigi. Gerakan yang lincah, elok, dan anggun sarat dengan nilai gotong royong (Sintuwu Maroso).",
+      details: [
+        { label: "Karakteristik", value: "Dinamis, Edukatif, dan Estetis" },
+        { label: "Properti Tari", value: "Alat Tenun Tradisional / Bakul Bambu" },
+        { label: "Jumlah Penari", value: "4 hingga 12 Penari" },
+        { label: "Pencipta / Penata", value: "Divisi Tari Sanggar Seni Torilino" }
+      ]
+    },
+    {
+      id: "workshop",
+      title: "Kelas Budaya & Sanggar Cilik",
+      category: "edukasi",
+      categoryLabel: "Edukasi & Teater",
+      image: "assets/images/workshop-budaya.jpg",
+      shortDesc: "Laboratorium belajar tari dan musik bagi generasi muda Desa Tinggede untuk menanamkan kebanggaan pada kearifan lokal sejak usia dini.",
+      fullDesc: "Program pendidikan seni budaya berkelanjutan bagi anak-anak dan generasi muda di Desa Tinggede dan sekitarnya. Mencakup pelatihan dasar tari tradisional, pengenalan solmisasi Kakula, dan pemahaman nilai-nilai luhur kearifan lokal Kaili.",
+      details: [
+        { label: "Sasaran Peserta", value: "Anak-anak & Remaja (Usia 6 - 18 Tahun)" },
+        { label: "Jadwal Rutin", value: "Setiap Jumat Sore & Minggu Pagi" },
+        { label: "Lokasi", value: "Sekretariat Tinggede, Kec. Marawola" },
+        { label: "Fasilitator", value: "Instruktur Tari & Musisi Senior Torilino" }
+      ]
+    },
+    {
+      id: "festival",
+      title: "Karya Kolosal \"To Rilino\"",
+      category: "tari-kreasi",
+      categoryLabel: "Tari Kreasi Baru",
+      image: "assets/images/festival-pementasan.jpg",
+      shortDesc: "Pementasan teatrikal akbar dengan 35 seniman yang memadukan atraksi obor api, tarian berpasangan, dan iringan orkestrasi etnik kontemporer.",
+      fullDesc: "Karya mahakarya panggung kolosal yang menceritakan falsafah \"To Rilino\" (Manusia di Muka Bumi). Menggabungkan harmoni ratusan pukulan tetabuhan, tata cahaya dramatis, serta koreografi puluhan penari yang telah ditampilkan di festival tingkat daerah dan nasional.",
+      details: [
+        { label: "Jumlah Seniman", value: "Lebih dari 35 Penari & Musisi" },
+        { label: "Durasi Show", value: "30 - 45 Menit" },
+        { label: "Capaian", value: "Juara Penampilan Terbaik Festival Budaya" },
+        { label: "Spesialisasi", value: "Panggung Terbuka & Pesta Akbar" }
+      ]
+    }
+  ],
+  berita: [
+    {
+      id: "news1",
+      title: "Sanggar Seni Torilino Memukau Ribuan Penonton di Panggung Festival Budaya Kaili",
+      category: "Pementasan & Prestasi",
+      date: "24 Oktober 2026",
+      author: "Humas Torilino Sigi",
+      image: "assets/images/festival-pementasan.jpg",
+      summary: "Koreografi kolosal dengan tabuhan serentak genta Kakula dan obor api membakar antusiasme penonton pada perhelatan akbar Sulawesi Tengah di arena terbuka.",
+      content: "Pementasan agung Sanggar Seni Torilino asal Desa Tinggede, Kecamatan Marawola, Kabupaten Sigi berhasil memikat ribuan pasang mata pada malam puncak Festival Budaya Kaili Sulawesi Tengah.\n\nDengan membawakan koreografi kolosal berjudul \"Harmoni Tanah Kaili\", para penari dan pengrawit Kakula Torilino menampilkan keselarasan gerak ritmis berpadu obor tradisional dan kostum hijau bersulam benang emas. Tepuk tangan meriah dari para penonton dan jajaran tokoh adat memenuhi arena panggung terbuka.\n\nPemerintah Daerah menyampaikan apresiasi setinggi-tingginya kepada para pemuda binaan Sanggar Seni Torilino yang terus menjaga kemurnian seni tradisi seraya mengemasnya dengan standar pertunjukan kelas dunia."
+    },
+    {
+      id: "news2",
+      title: "Workshop Pewarisan Musik Kakula & Tari bagi Generasi Muda Desa Tinggede Sigi",
+      category: "Edukasi Budaya",
+      date: "15 Oktober 2026",
+      author: "Divisi Edukasi Sanggar",
+      image: "assets/images/workshop-budaya.jpg",
+      summary: "Puluhan tunas muda bersemangat mempelajari ketukan dasar instrumen Kakula dan tata cara gerak tari penyambutan tamu khas Sigi.",
+      content: "Guna mencegah kepunahan seni tabuh tradisional di tengah era modernisasi digital, Sanggar Seni Torilino menyelenggarakan pelatihan intensif untuk generasi muda Desa Tinggede, Kecamatan Marawola, Sigi.\n\nKegiatan ini diikuti oleh puluhan pelajar tingkat SD, SMP, hingga SMA. Mereka diperkenalkan teknik dasar tabuhan genta Kakula, ketukan Gimba, serta sikap dasar tari Mokambu. Pendekatan ramah anak dan suasana terbuka membuat para peserta antusias mendalami seni karuhun mereka.\n\n\"Kami ingin anak-anak di Tinggede dan Sigi bangga dengan identitas budayanya. Menjadi anak muda yang berakar kuat pada nilai leluhur,\" tutur ketua Sanggar Seni Torilino."
+    },
+    {
+      id: "news3",
+      title: "Harmonisasi Dawai & Lalove: Eksplorasi Seni Etnik Torilino Menggetarkan Sigi",
+      category: "Kolaborasi Karya",
+      date: "02 Oktober 2026",
+      author: "Tim Kreatif Torilino",
+      image: "assets/images/musik-kakula.jpg",
+      summary: "Eksplorasi musikal yang mempertemukan melodi sakral Lalove dengan tempo modern, mempertegas kedalaman identitas tradisi Sulawesi Tengah.",
+      content: "Harmoni nada magis dari seruling bambu Lalove bersatu padu dengan irama genta kuningan Kakula yang dibawakan oleh para pemusik senior Sanggar Seni Torilino.\n\nKarya komposisi ini membuktikan bahwa musik tradisional Kaili memiliki fleksibilitas tinggi dan kekayaan bunyi yang sangat memukau. Penonton diajak larut dalam suasana magis pegunungan dan lembah Sigi yang asri dan sarat sejarah."
+    }
+  ],
+  profil: {
+    visi: "Menjadi episentrum pelestarian dan pengembangan seni budaya Kaili terdepan di Sulawesi Tengah yang berakar pada kearifan lokal, berwawasan kemanusiaan universal, serta disegani di panggung kebudayaan nasional dan mancanegara.",
+    misi: [
+      "Menggali, mendokumentasikan, dan merevitalisasi seni tari tradisi dan musik Kakula Kaili yang hampir punah.",
+      "Menyelenggarakan pembinaan dan pelatihan berkelanjutan bagi anak-anak dan generasi muda di Kabupaten Sigi.",
+      "Menciptakan karya seni kreasi baru berdaya saing tinggi yang tetap menjunjung tinggi pakem dan etika adat.",
+      "Membangun jejaring kolaborasi dengan pemerintah daerah, komunitas seni, perguruan tinggi, dan industri kreatif."
+    ],
+    pengurus: [
+      { role: "Pembina Adat & Sanggar", name: "Tokoh Adat Kaili Sigi", desc: "Pengarah Nilai Kebudayaan & Adat Istiadat", icon: "🏛️" },
+      { role: "Ketua Sanggar", name: "Pimpinan Sanggar Torilino", desc: "Penanggung Jawab Kebijakan & Manajemen Seni", icon: "👑" },
+      { role: "Sekretaris", name: "Sekretariat Torilino", desc: "Administrasi, Kemitraan & Tata Arsip Seni", icon: "📋" },
+      { role: "Bendahara", name: "Pengelola Keuangan", desc: "Akuntabilitas Finansial & Aset Sanggar", icon: "💼" },
+      { role: "Koreografer / Bidang Tari", name: "Penata Tari Torilino", desc: "Pelatih Tari Klasik Kaili & Tari Kreasi Baru", icon: "💃" },
+      { role: "Komposer / Musik Kakula", name: "Penata Tabuh & Lalove", desc: "Pengrawit Ansambel Kakula, Gimba & Lalove", icon: "🎵" },
+      { role: "Divisi Humas & Kreatif", name: "Tim Media & Publikasi", desc: "Dokumentasi, Layanan Tamu & Hubungan Publik", icon: "📢" }
+    ],
+    legalitas: [
+      { komponen: "Nama Lembaga", keterangan: "SANGGAR SENI TORILINO", status: "✓ Terdaftar Resmi" },
+      { komponen: "Bidang Kesenian", keterangan: "Seni Pertunjukan Tradisional & Kontemporer (Tari, Musik Kakula, Teater Kaili)", status: "✓ Aktif" },
+      { komponen: "Wilayah Hukum", keterangan: "Desa Tinggede, Kecamatan Marawola, Kabupaten Sigi, Provinsi Sulawesi Tengah", status: "✓ Terverifikasi" },
+      { komponen: "Nomor Induk Kesenian (NIK)", keterangan: "Terdata pada Dinas Pendidikan dan Kebudayaan Kabupaten Sigi", status: "✓ Sah" },
+      { komponen: "Kontak Resmi", keterangan: "0823-4883-5499", status: "✓ Aktif 24/7" },
+      { komponen: "Basis Wilayah Adat", keterangan: "Tanah Kaili (Lembah Palu & Kabupaten Sigi)", status: "✓ Karuhun" }
+    ],
+    programKerja: [
+      {
+        icon: "📅",
+        title: "Latihan Reguler & Olah Rasa",
+        desc: "Jadwal latihan berkala 3 kali seminggu untuk pengasahan teknik olah tubuh penari dan sinkronisasi ketukan musisi Kakula."
+      },
+      {
+        icon: "🎪",
+        title: "Layanan Pementasan Profesional",
+        desc: "Melayani undangan upacara penyambutan tamu VVIP, resepsi pernikahan adat Kaili, festival budaya, hingga event korporasi."
+      },
+      {
+        icon: "🌱",
+        title: "Kaderisasi Seniman Cilik",
+        desc: "Pemberian beasiswa pelatihan seni budaya gratis bagi anak-anak usia dini di sekitar wilayah Desa Tinggede Marawola."
+      },
+      {
+        icon: "📚",
+        title: "Inventarisasi Syair & Tabuhan Tradisi",
+        desc: "Pencatatan notasi dan falsafah lagu-lagu rakyat Kaili kuno agar tidak tergerus arus perkembangan zaman modern."
+      }
+    ]
+  },
+  kontak: {
+    alamat: "Desa Tinggede, Kecamatan Marawola, Kabupaten Sigi, Provinsi Sulawesi Tengah",
+    telepon: "0823-4883-5499",
+    jamLayanan: "Senin – Minggu: 08.00 – 21.00 WITA",
+    jadwalLatihan: "Latihan Tari & Musik: Rabu, Jumat, & Minggu Sore",
+    mapsUrl: "https://maps.google.com/?q=Desa+Tinggede+Kecamatan+Marawola+Kabupaten+Sigi+Sulawesi+Tengah"
+  }
+};
+
+const STORAGE_KEY = 'torilino_site_data_v1';
+
+// Get current data from localStorage or fallback to default
+function getTorilinoData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      saveTorilinoData(TORILINO_DEFAULT_DATA);
+      return JSON.parse(JSON.stringify(TORILINO_DEFAULT_DATA));
+    }
+    return JSON.parse(raw);
+  } catch (e) {
+    console.error("Error reading localStorage, using default", e);
+    return JSON.parse(JSON.stringify(TORILINO_DEFAULT_DATA));
+  }
+}
+
+// Save modified data to localStorage
+function saveTorilinoData(data) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    // Trigger storage event for live updates
+    window.dispatchEvent(new Event('torilino-data-updated'));
+    return true;
+  } catch (e) {
+    console.error("Error saving data to localStorage", e);
+    return false;
+  }
+}
+
+// Reset data to initial default state
+function resetTorilinoData() {
+  saveTorilinoData(TORILINO_DEFAULT_DATA);
+}
