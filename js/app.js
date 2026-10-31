@@ -323,23 +323,34 @@ function renderPublicWebsite() {
   // 5. Berita Tentang Kami
   const newsGrid = document.querySelector('.news-grid');
   if (newsGrid && data.berita) {
-    newsGrid.innerHTML = data.berita.map(item => `
+    newsGrid.innerHTML = data.berita.map(item => {
+      const photos = (item.images && item.images.length > 0) ? item.images : (item.image ? [item.image] : ['assets/images/festival-pementasan.jpg']);
+      const photoCount = photos.length;
+      return `
       <article class="news-card">
         <div class="news-thumb">
-          <img src="${item.image}" alt="${item.title}">
+          <img src="${photos[0]}" alt="${item.title}">
           <span class="news-date-badge">${item.date}</span>
+          ${photoCount > 1 ? `<span class="news-photo-count-tag">📷 ${photoCount} Foto</span>` : ''}
         </div>
         <div class="news-body">
           <span class="news-category">${item.category}</span>
           <h3 class="news-title">${item.title}</h3>
           <p class="news-summary">${item.summary}</p>
-          <button class="news-read-more-btn" onclick="openNewsModalById('${item.id}')">
-            <span>Baca Selengkapnya</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
-          </button>
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--color-border); gap: 8px;">
+            <button class="news-read-more-btn" onclick="openNewsModalById('${item.id}')">
+              <span>Baca Selengkapnya</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+            <button type="button" class="btn-quick-share-link" onclick="copyNewsDirectLink('${item.id}', event)" title="Salin Tautan Berita Ini">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span>Salin Link</span>
+            </button>
+          </div>
         </div>
       </article>
-    `).join('');
+      `;
+    }).join('');
   }
 
   // 6. Alamat & Kontak (Top button, Contact section, Footer)
@@ -432,12 +443,19 @@ window.openKaryaModalById = function(id) {
   const modalTitle = document.getElementById('modalTitle');
   const modalDescription = document.getElementById('modalDescription');
   const modalMetaBox = document.getElementById('modalMetaBox');
+  const modalGalleryStrip = document.getElementById('modalGalleryStrip');
+  const modalShareBar = document.getElementById('modalShareBar');
+  const modalWaActionContainer = document.getElementById('modalWaActionContainer');
 
   modalImg.src = item.image;
   modalImg.alt = item.title;
   modalCategory.textContent = item.categoryLabel || item.category;
   modalTitle.textContent = item.title;
   modalDescription.textContent = item.fullDesc || item.shortDesc;
+
+  if (modalGalleryStrip) modalGalleryStrip.style.display = 'none';
+  if (modalShareBar) modalShareBar.style.display = 'none';
+  if (modalWaActionContainer) modalWaActionContainer.style.display = 'flex';
 
   modalMetaBox.innerHTML = (item.details || []).map(d => `
     <div class="modal-meta-item">
@@ -452,7 +470,7 @@ window.openKaryaModalById = function(id) {
 
 window.openNewsModalById = function(id) {
   const data = getTorilinoData();
-  const item = data.berita.find(b => b.id === id);
+  const item = data.berita?.find(b => b.id === id);
   if (!item) return;
 
   const modalOverlay = document.getElementById('itemModal');
@@ -461,9 +479,30 @@ window.openNewsModalById = function(id) {
   const modalTitle = document.getElementById('modalTitle');
   const modalDescription = document.getElementById('modalDescription');
   const modalMetaBox = document.getElementById('modalMetaBox');
+  const modalGalleryStrip = document.getElementById('modalGalleryStrip');
+  const modalShareBar = document.getElementById('modalShareBar');
+  const modalWaActionContainer = document.getElementById('modalWaActionContainer');
 
-  modalImg.src = item.image;
+  // Multi-photo gallery handling (up to 5 photos)
+  const photos = (item.images && item.images.length > 0) ? item.images : (item.image ? [item.image] : ['assets/images/festival-pementasan.jpg']);
+  modalImg.src = photos[0];
   modalImg.alt = item.title;
+
+  if (modalGalleryStrip) {
+    if (photos.length > 1) {
+      modalGalleryStrip.style.display = 'flex';
+      modalGalleryStrip.innerHTML = photos.map((src, idx) => `
+        <button type="button" class="modal-gallery-thumb ${idx === 0 ? 'active' : ''}" onclick="switchModalPhoto('${src}', this, ${idx + 1}, ${photos.length})">
+          <img src="${src}" alt="Foto ${idx + 1}">
+          <span>Foto ${idx + 1}</span>
+        </button>
+      `).join('');
+    } else {
+      modalGalleryStrip.style.display = 'none';
+      modalGalleryStrip.innerHTML = '';
+    }
+  }
+
   modalCategory.textContent = item.category;
   modalTitle.textContent = item.title;
 
@@ -476,18 +515,126 @@ window.openNewsModalById = function(id) {
       <p>${item.date}</p>
     </div>
     <div class="modal-meta-item">
-      <h6>Penyusun</h6>
+      <h6>Penyusun / Humas</h6>
       <p>${item.author}</p>
     </div>
     <div class="modal-meta-item">
-      <h6>Wilayah</h6>
-      <p>Sigi, Sulawesi Tengah</p>
+      <h6>Galeri Foto</h6>
+      <p>${photos.length} Foto Dokumentasi</p>
     </div>
   `;
 
+  // Setup Share Bar
+  if (modalShareBar) {
+    modalShareBar.style.display = 'flex';
+    
+    // Construct Direct Share Link
+    const url = new URL(window.location.href);
+    url.searchParams.set('berita', item.id);
+    url.hash = '';
+    const shareUrl = url.toString();
+
+    // Copy link button
+    const copyBtn = document.getElementById('modalBtnCopyLink');
+    if (copyBtn) {
+      copyBtn.onclick = () => copyNewsDirectLink(item.id);
+    }
+
+    // WhatsApp share button
+    const waShareBtn = document.getElementById('modalBtnShareWa');
+    if (waShareBtn) {
+      const waText = `Baca Berita dari Sanggar Seni Torilino: "${item.title}"\n\nBuka tautan: ${shareUrl}`;
+      waShareBtn.href = `https://api.whatsapp.com/send?text=${encodeURIComponent(waText)}`;
+    }
+
+    // Native Web Share (for smartphones)
+    const nativeShareBtn = document.getElementById('modalBtnShareNative');
+    if (nativeShareBtn) {
+      if (navigator.share) {
+        nativeShareBtn.style.display = 'inline-flex';
+        nativeShareBtn.onclick = () => {
+          navigator.share({
+            title: item.title,
+            text: `Warta Sanggar Seni Torilino: ${item.title}`,
+            url: shareUrl
+          }).catch(() => {});
+        };
+      } else {
+        nativeShareBtn.style.display = 'none';
+      }
+    }
+  }
+
+  if (modalWaActionContainer) modalWaActionContainer.style.display = 'none';
+
   modalOverlay.classList.add('active');
   document.body.style.overflow = 'hidden';
+
+  // Update browser URL query parameter for deep link sharing
+  try {
+    const newUrl = new URL(window.location.href);
+    newUrl.searchParams.set('berita', item.id);
+    window.history.replaceState({ newsId: item.id }, '', newUrl.toString());
+  } catch (e) {}
 };
+
+window.switchModalPhoto = function(src, btnEl, num, total) {
+  const modalImg = document.getElementById('modalImg');
+  if (modalImg) {
+    modalImg.style.opacity = '0.35';
+    setTimeout(() => {
+      modalImg.src = src;
+      modalImg.style.opacity = '1';
+    }, 120);
+  }
+  const thumbs = document.querySelectorAll('.modal-gallery-thumb');
+  thumbs.forEach(t => t.classList.remove('active'));
+  btnEl.classList.add('active');
+  showToast(`Menampilkan foto ${num} dari ${total}`, 'info');
+};
+
+window.copyNewsDirectLink = function(id, event) {
+  if (event) {
+    event.stopPropagation();
+    event.preventDefault();
+  }
+  const data = getTorilinoData();
+  const item = data.berita?.find(b => b.id === id);
+
+  const url = new URL(window.location.href);
+  url.searchParams.set('berita', id);
+  url.hash = '';
+  const shareUrl = url.toString();
+
+  const handleSuccess = () => {
+    showToast('Tautan berita berhasil disalin ke clipboard! Siap dibagikan.', 'success');
+  };
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(shareUrl).then(handleSuccess).catch(() => {
+      fallbackCopyText(shareUrl, handleSuccess);
+    });
+  } else {
+    fallbackCopyText(shareUrl, handleSuccess);
+  }
+};
+
+function fallbackCopyText(text, callback) {
+  const input = document.createElement('textarea');
+  input.value = text;
+  input.style.position = 'fixed';
+  input.style.left = '-9999px';
+  document.body.appendChild(input);
+  input.select();
+  try {
+    document.execCommand('copy');
+    if (callback) callback();
+    else showToast('Tautan berita berhasil disalin ke clipboard!', 'success');
+  } catch (e) {
+    prompt('Salin tautan berita berikut:', text);
+  }
+  document.body.removeChild(input);
+}
 
 // Modal close handler
 document.addEventListener('DOMContentLoaded', () => {
@@ -496,11 +643,48 @@ document.addEventListener('DOMContentLoaded', () => {
   const closeModal = () => {
     modalOverlay?.classList.remove('active');
     document.body.style.overflow = '';
+    
+    // Clean up ?berita= from URL bar
+    try {
+      const cleanUrl = new URL(window.location.href);
+      if (cleanUrl.searchParams.has('berita')) {
+        cleanUrl.searchParams.delete('berita');
+        window.history.replaceState({}, '', cleanUrl.pathname + (cleanUrl.search ? cleanUrl.search : '') + (cleanUrl.hash ? cleanUrl.hash : ''));
+      }
+    } catch (e) {}
   };
   modalCloseBtn?.addEventListener('click', closeModal);
   modalOverlay?.addEventListener('click', (e) => {
     if (e.target === modalOverlay) closeModal();
   });
+
+  // Check URL on load for direct deep link (e.g. ?berita=news1 or #berita-news1)
+  function checkUrlForDirectNews() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const newsId = params.get('berita') || params.get('news') || params.get('id');
+      if (newsId) {
+        setTimeout(() => {
+          openNewsModalById(newsId);
+          const beritaSec = document.getElementById('berita');
+          if (beritaSec) beritaSec.scrollIntoView({ behavior: 'smooth' });
+        }, 350);
+        return;
+      }
+
+      if (window.location.hash.startsWith('#berita-')) {
+        const hashId = window.location.hash.replace('#berita-', '');
+        if (hashId) {
+          setTimeout(() => {
+            openNewsModalById(hashId);
+            const beritaSec = document.getElementById('berita');
+            if (beritaSec) beritaSec.scrollIntoView({ behavior: 'smooth' });
+          }, 350);
+        }
+      }
+    } catch (e) {}
+  }
+  checkUrlForDirectNews();
 });
 
 // Toast notification helper

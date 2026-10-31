@@ -518,6 +518,9 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // 7. BERITA CRUD
+  // Current editing news photos array (up to 5 photos)
+  let currentBeritaPhotos = [];
+
   function renderAdminBeritaList(beritaList) {
     const container = document.getElementById('adminBeritaListContainer');
     if (!container) return;
@@ -527,34 +530,171 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    container.innerHTML = beritaList.map((item) => `
+    container.innerHTML = beritaList.map((item) => {
+      const photoCount = (item.images && item.images.length) ? item.images.length : (item.image ? 1 : 0);
+      return `
       <div class="adm-item-card">
-        <img src="${item.image}" alt="${item.title}" class="adm-item-thumb">
+        <div style="position: relative; flex-shrink: 0;">
+          <img src="${item.image || (item.images && item.images[0]) || 'assets/images/festival-pementasan.jpg'}" alt="${item.title}" class="adm-item-thumb">
+          ${photoCount > 1 ? `<span style="position: absolute; bottom: 4px; right: 4px; background: rgba(0,0,0,0.75); color: #fff; font-size: 0.65rem; font-weight: 700; padding: 2px 6px; border-radius: 4px;">📷 ${photoCount} Foto</span>` : ''}
+        </div>
         <div class="adm-item-info">
           <span class="adm-badge-category">${item.category} • ${item.date}</span>
           <h4 class="adm-item-title">${item.title}</h4>
           <p class="adm-item-desc">${item.summary}</p>
         </div>
         <div class="adm-item-actions">
-          <button class="btn-adm-edit" onclick="editBerita('${item.id}')">✏️ Edit & Ganti Foto</button>
+          <button class="btn-adm-edit" onclick="editBerita('${item.id}')">✏️ Edit (${photoCount} Foto)</button>
           <button class="btn-adm-delete" onclick="deleteBerita('${item.id}')">🗑️ Hapus</button>
         </div>
       </div>
+      `;
+    }).join('');
+  }
+
+  // Multi-Photo Controller for Admin Berita
+  function renderAdminBeritaPhotosGrid() {
+    const grid = document.getElementById('admBeritaPhotosGrid');
+    const badge = document.getElementById('admBeritaPhotoCountBadge');
+    if (!grid) return;
+
+    if (badge) {
+      badge.textContent = `${currentBeritaPhotos.length} / 5 Foto Terpilih`;
+      if (currentBeritaPhotos.length >= 5) {
+        badge.style.background = '#fef3c7';
+        badge.style.color = '#b45309';
+      } else {
+        badge.style.background = 'var(--color-primary-surface)';
+        badge.style.color = 'var(--color-primary-dark)';
+      }
+    }
+
+    if (currentBeritaPhotos.length === 0) {
+      grid.innerHTML = `
+        <div style="grid-column: 1 / -1; background: #ffffff; border: 1.5px dashed #cbd5e1; padding: 18px; border-radius: var(--radius-sm); text-align: center; color: var(--color-text-subtle); font-size: 0.84rem;">
+          📷 Belum ada foto yang dipilih. Silakan pilih foto dari komputer atau klik tombol preset di bawah (maksimal 5 foto).
+        </div>
+      `;
+      return;
+    }
+
+    grid.innerHTML = currentBeritaPhotos.map((url, idx) => `
+      <div class="adm-photo-slot ${idx === 0 ? 'is-cover' : ''}">
+        <button type="button" class="btn-remove-photo" title="Hapus foto ini" onclick="removeBeritaPhoto(${idx})">✕</button>
+        <img src="${url}" alt="Foto ${idx + 1}">
+        <span class="slot-badge">${idx === 0 ? '⭐ Sampul Utama' : `Foto ${idx + 1}`}</span>
+        ${idx > 0 ? `<button type="button" class="btn-set-cover" onclick="setBeritaCoverPhoto(${idx})">Jadikan Sampul</button>` : ''}
+      </div>
     `).join('');
   }
+
+  window.removeBeritaPhoto = function(index) {
+    currentBeritaPhotos.splice(index, 1);
+    renderAdminBeritaPhotosGrid();
+    showToast('Foto telah dihapus dari daftar.', 'info');
+  };
+
+  window.setBeritaCoverPhoto = function(index) {
+    if (index <= 0 || index >= currentBeritaPhotos.length) return;
+    const chosen = currentBeritaPhotos.splice(index, 1)[0];
+    currentBeritaPhotos.unshift(chosen);
+    renderAdminBeritaPhotosGrid();
+    showToast('Foto berhasil dijadikan sampul utama.', 'success');
+  };
+
+  window.addBeritaPresetPhoto = function(presetUrl) {
+    if (currentBeritaPhotos.length >= 5) {
+      showToast('Maksimal 5 foto per berita telah tercapai.', 'warning');
+      return;
+    }
+    currentBeritaPhotos.push(presetUrl);
+    renderAdminBeritaPhotosGrid();
+    showToast(`Foto preset ditambahkan (${currentBeritaPhotos.length}/5)`, 'info');
+  };
+
+  // Multiple File Upload Handler (Canvas Compression)
+  const admUploadBeritaInput = document.getElementById('admUploadBeritaInput');
+  admUploadBeritaInput?.addEventListener('change', (e) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+
+    const remainingSlots = 5 - currentBeritaPhotos.length;
+    if (remainingSlots <= 0) {
+      showToast('Batas maksimal 5 foto per berita sudah penuh.', 'warning');
+      admUploadBeritaInput.value = '';
+      return;
+    }
+
+    const filesToProcess = files.slice(0, remainingSlots);
+    if (files.length > remainingSlots) {
+      showToast(`Hanya ${remainingSlots} foto yang dapat ditambahkan (maksimal 5 foto).`, 'warning');
+    }
+
+    let processed = 0;
+    filesToProcess.forEach((file) => {
+      if (!file.type.startsWith('image/')) {
+        processed++;
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const MAX_WIDTH = 1200;
+          const MAX_HEIGHT = 800;
+          let width = img.width;
+          let height = img.height;
+
+          if (width > height) {
+            if (width > MAX_WIDTH) {
+              height *= MAX_WIDTH / width;
+              width = MAX_WIDTH;
+            }
+          } else {
+            if (height > MAX_HEIGHT) {
+              width *= MAX_HEIGHT / height;
+              height = MAX_HEIGHT;
+            }
+          }
+          canvas.width = Math.round(width);
+          canvas.height = Math.round(height);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+
+          if (currentBeritaPhotos.length < 5) {
+            currentBeritaPhotos.push(compressedDataUrl);
+            renderAdminBeritaPhotosGrid();
+          }
+
+          processed++;
+          if (processed === filesToProcess.length) {
+            showToast(`Berhasil menambahkan ${processed} foto! Total: ${currentBeritaPhotos.length}/5`, 'success');
+          }
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    admUploadBeritaInput.value = '';
+  });
 
   // Open Form to Add New Berita
   window.openAddBeritaForm = function() {
     document.getElementById('formBeritaModalTitle').textContent = 'Tulis Berita Baru';
     document.getElementById('formBeritaEditId').value = '';
     document.getElementById('beritaFormTitle').value = '';
-    document.getElementById('beritaFormCategory').value = 'Pemberitahuan & Pementasan';
+    document.getElementById('beritaFormCategory').value = 'Pementasan & Prestasi';
     document.getElementById('beritaFormDate').value = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
     document.getElementById('beritaFormAuthor').value = 'Humas Sanggar Torilino';
-    document.getElementById('beritaFormImage').value = 'assets/images/festival-pementasan.jpg';
-    document.getElementById('beritaImagePreview').src = 'assets/images/festival-pementasan.jpg';
-    document.getElementById('admBeritaUploadBadge').style.display = 'none';
-    document.getElementById('admUploadBeritaInput').value = '';
+    
+    currentBeritaPhotos = ['assets/images/festival-pementasan.jpg'];
+    renderAdminBeritaPhotosGrid();
+
+    if (admUploadBeritaInput) admUploadBeritaInput.value = '';
     document.getElementById('beritaFormSummary').value = '';
     document.getElementById('beritaFormContent').value = '';
 
@@ -573,10 +713,17 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('beritaFormCategory').value = item.category;
     document.getElementById('beritaFormDate').value = item.date;
     document.getElementById('beritaFormAuthor').value = item.author;
-    document.getElementById('beritaFormImage').value = item.image;
-    document.getElementById('beritaImagePreview').src = item.image || 'assets/images/festival-pementasan.jpg';
-    document.getElementById('admBeritaUploadBadge').style.display = 'none';
-    document.getElementById('admUploadBeritaInput').value = '';
+
+    if (item.images && Array.isArray(item.images) && item.images.length > 0) {
+      currentBeritaPhotos = [...item.images];
+    } else if (item.image) {
+      currentBeritaPhotos = [item.image];
+    } else {
+      currentBeritaPhotos = ['assets/images/festival-pementasan.jpg'];
+    }
+    renderAdminBeritaPhotosGrid();
+
+    if (admUploadBeritaInput) admUploadBeritaInput.value = '';
     document.getElementById('beritaFormSummary').value = item.summary;
     document.getElementById('beritaFormContent').value = item.content;
 
@@ -599,13 +746,19 @@ document.addEventListener('DOMContentLoaded', () => {
     const editId = document.getElementById('formBeritaEditId').value;
     const data = getTorilinoData();
 
+    if (currentBeritaPhotos.length === 0) {
+      currentBeritaPhotos = ['assets/images/festival-pementasan.jpg'];
+    }
+
+    const primaryImage = currentBeritaPhotos[0];
     const newBerita = {
       id: editId || 'news_' + Date.now(),
       title: document.getElementById('beritaFormTitle').value.trim(),
       category: document.getElementById('beritaFormCategory').value.trim(),
       date: document.getElementById('beritaFormDate').value.trim(),
       author: document.getElementById('beritaFormAuthor').value.trim(),
-      image: document.getElementById('beritaFormImage').value.trim() || 'assets/images/festival-pementasan.jpg',
+      image: primaryImage,
+      images: [...currentBeritaPhotos],
       summary: document.getElementById('beritaFormSummary').value.trim(),
       content: document.getElementById('beritaFormContent').value.trim()
     };
@@ -620,7 +773,7 @@ document.addEventListener('DOMContentLoaded', () => {
     saveTorilinoData(data);
     renderAdminBeritaList(data.berita);
     document.getElementById('beritaEditModal').classList.remove('active');
-    showToast('Berita berhasil disimpan!', 'success');
+    showToast(`Berita berhasil disimpan dengan ${currentBeritaPhotos.length} foto!`, 'success');
   });
 
   // 8. MISI & PENGURUS HELPERS

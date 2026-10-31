@@ -25,7 +25,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap" rel="stylesheet">
 
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="css/style.css?v=1.5">
+  <link rel="stylesheet" href="css/style.css?v=1.6">
 </head>
 <body>
 
@@ -859,7 +859,14 @@
   <div class="modal-overlay" id="itemModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-window">
       <button class="modal-close-btn" id="modalCloseBtn" aria-label="Tutup jendela">&times;</button>
-      <img src="assets/images/hero-dance.jpg" alt="Detail Gambar" class="modal-header-img" id="modalImg">
+      
+      <div class="modal-media-wrapper">
+        <img src="assets/images/hero-dance.jpg" alt="Detail Gambar" class="modal-header-img" id="modalImg">
+        <div class="modal-gallery-strip" id="modalGalleryStrip" style="display: none;">
+          <!-- Multi-photo thumbnails rendered by app.js -->
+        </div>
+      </div>
+
       <div class="modal-content-body">
         <span class="modal-badge" id="modalCategory">Kategori</span>
         <h2 id="modalTitle">Judul Item</h2>
@@ -869,7 +876,30 @@
         <div class="modal-meta-box" id="modalMetaBox">
           <!-- Populated by JS -->
         </div>
-        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+
+        <!-- Share Bar (Khusus Berita & Karya yang Dapat Dibagikan) -->
+        <div class="modal-share-bar" id="modalShareBar">
+          <div class="share-bar-label">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+            <span>Bagikan Warta Ini:</span>
+          </div>
+          <div class="share-buttons-group">
+            <button type="button" class="btn-share-btn btn-share-copy" id="modalBtnCopyLink" title="Salin link berita ke clipboard">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span>Salin Tautan Berita</span>
+            </button>
+            <a href="#" target="_blank" class="btn-share-btn btn-share-wa" id="modalBtnShareWa" title="Bagikan langsung ke WhatsApp">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              <span>Bagikan ke WhatsApp</span>
+            </a>
+            <button type="button" class="btn-share-btn btn-share-native" id="modalBtnShareNative" style="display: none;" title="Bagikan ke aplikasi lain">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+              <span>Bagikan...</span>
+            </button>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 12px; flex-wrap: wrap;" id="modalWaActionContainer">
           <a href="https://wa.me/6282348835499?text=Halo%20Sanggar%20Seni%20Torilino,%20saya%20tertarik%20dengan%20karya%20seni%20ini." target="_blank" class="btn-whatsapp-direct" style="padding: 10px 20px; font-size: 0.9rem;" id="modalWaAction">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
             <span>Tanyakan Karya Ini via WhatsApp</span>
@@ -1496,26 +1526,37 @@
           <input type="text" id="beritaFormAuthor" class="form-control" required placeholder="Contoh: Humas Torilino Sigi">
         </div>
 
-        <!-- Uploader Tool untuk Foto Berita -->
-        <div class="admin-upload-card" style="border: 2px solid var(--color-primary); background: #f0fdf4;">
-          <div style="font-weight: 700; color: var(--color-primary-dark); font-size: 0.95rem; margin-bottom: 10px; display: flex; align-items: center; gap: 8px;">
-            <span>📁</span> <span>Unggah Foto Berita dari Komputer / Laptop</span>
+        <!-- Uploader Tool untuk Foto-Foto Berita (Maksimal 5 Foto) -->
+        <div class="admin-upload-card" style="border: 2px solid var(--color-primary); background: #f0fdf4; margin-bottom: 20px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+            <div style="font-weight: 700; color: var(--color-primary-dark); font-size: 0.95rem; display: flex; align-items: center; gap: 8px;">
+              <span>📁</span> <span>Unggah Foto-Foto Berita (Maksimal 5 Foto)</span>
+            </div>
+            <span class="upload-count-pill" id="admBeritaPhotoCountBadge" style="font-size: 0.78rem; background: var(--color-primary-surface); color: var(--color-primary-dark); padding: 4px 10px; border-radius: var(--radius-full); font-weight: 700; border: 1px solid var(--color-primary-border);">
+              0 / 5 Foto Terpilih
+            </span>
           </div>
-          <div class="upload-card-layout">
-            <img src="assets/images/festival-pementasan.jpg" alt="Preview Berita" class="upload-preview-thumb" id="beritaImagePreview">
-            <div class="upload-controls-col">
-              <label class="form-label" style="font-weight: 700; margin-bottom: 6px;">Pilih file foto dari komputer (JPG, PNG, WEBP):</label>
-              <input type="file" id="admUploadBeritaInput" accept="image/*" class="form-control" style="background: #ffffff; padding: 10px; cursor: pointer; border: 2px dashed var(--color-primary); margin-bottom: 8px;">
-              <div class="upload-info-text">Pilih foto dokumentasi berita atau liputan festival dari komputer Anda.</div>
-              <div class="upload-status-badge" id="admBeritaUploadBadge"></div>
 
-              <div class="admin-preset-btns" style="margin-top: 8px;">
-                <span style="font-size: 0.72rem; color: var(--color-text-subtle);">Preset Galeri:</span>
-                <button type="button" class="btn-use-preset" data-for="beritaFormImage" data-url="assets/images/festival-pementasan.jpg">Festival Malam Panggung</button>
-                <button type="button" class="btn-use-preset" data-for="beritaFormImage" data-url="assets/images/workshop-budaya.jpg">Workshop Pelajar</button>
-                <button type="button" class="btn-use-preset" data-for="beritaFormImage" data-url="assets/images/musik-kakula.jpg">Pentas Musik Kakula</button>
-              </div>
-              <input type="text" id="beritaFormImage" class="form-control" required value="assets/images/festival-pementasan.jpg" style="margin-top: 8px; font-size: 0.8rem;" placeholder="Atau masukkan tautan file gambar...">
+          <!-- Grid Preview Maksimal 5 Foto -->
+          <div class="admin-multi-photos-grid" id="admBeritaPhotosGrid">
+            <!-- Populated dynamically by admin.js -->
+          </div>
+
+          <div style="margin-top: 14px; border-top: 1px dashed var(--color-primary-border); padding-top: 12px;">
+            <label class="form-label" style="font-weight: 700; margin-bottom: 6px;">Pilih file foto dari komputer (JPG, PNG, WEBP):</label>
+            <input type="file" id="admUploadBeritaInput" accept="image/*" multiple class="form-control" style="background: #ffffff; padding: 10px; cursor: pointer; border: 2px dashed var(--color-primary); margin-bottom: 8px;">
+            <div class="upload-info-text">
+              💡 <em>Anda dapat memilih beberapa foto sekaligus dari laptop/komputer (maksimal 5 foto). Foto pertama berlabel <strong>"⭐ Sampul Utama"</strong> akan tampil sebagai sampul berita.</em>
+            </div>
+
+            <!-- Preset Cepat Galeri -->
+            <div class="admin-preset-btns" style="margin-top: 10px;">
+              <span style="font-size: 0.75rem; color: var(--color-text-subtle); font-weight: 600;">+ Tambahkan dari Preset Galeri:</span>
+              <button type="button" class="btn-use-preset" onclick="addBeritaPresetPhoto('assets/images/festival-pementasan.jpg')">+ Festival Malam Panggung</button>
+              <button type="button" class="btn-use-preset" onclick="addBeritaPresetPhoto('assets/images/hero-dance.jpg')">+ Tari Kolosal</button>
+              <button type="button" class="btn-use-preset" onclick="addBeritaPresetPhoto('assets/images/musik-kakula.jpg')">+ Musik Kakula</button>
+              <button type="button" class="btn-use-preset" onclick="addBeritaPresetPhoto('assets/images/workshop-budaya.jpg')">+ Workshop Belajar</button>
+              <button type="button" class="btn-use-preset" onclick="addBeritaPresetPhoto('assets/images/tari-solo.jpg')">+ Penari Solo</button>
             </div>
           </div>
         </div>
@@ -1539,8 +1580,8 @@
   </div>
 
   <!-- JavaScript Libraries -->
-  <script src="js/data.js?v=1.5"></script>
-  <script src="js/app.js?v=1.5"></script>
-  <script src="js/admin.js?v=1.5"></script>
+  <script src="js/data.js?v=1.6"></script>
+  <script src="js/app.js?v=1.6"></script>
+  <script src="js/admin.js?v=1.6"></script>
 </body>
 </html>
