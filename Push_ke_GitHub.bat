@@ -10,7 +10,9 @@ echo.
 echo Repositori Target:
 echo https://github.com/kupsmoosoung-droid/WEB-Torilino.git
 echo.
-echo [1/3] Menyiapkan remote origin...
+echo [1/3] Menyiapkan remote origin dan identitas akun...
+git config user.name "kupsmoosoung-droid"
+git config user.email "kupsmoosoung@gmail.com"
 git remote remove origin 2>nul
 git remote add origin https://github.com/kupsmoosoung-droid/WEB-Torilino.git
 
