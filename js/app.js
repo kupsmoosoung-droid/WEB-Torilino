@@ -508,10 +508,39 @@ window.openKaryaModalById = function(id) {
   document.body.style.overflow = 'hidden';
 };
 
+// Portable shareable URL builder for cross-device compatibility
+function buildShareableNewsUrl(item) {
+  try {
+    const base = window.location.origin + window.location.pathname;
+    const url = new URL(base);
+    url.searchParams.set('berita', item.id);
+
+    const isDefault = ['news1', 'news2', 'news3'].includes(item.id);
+    if (!isDefault) {
+      const payload = {
+        i: item.id,
+        t: item.title,
+        c: item.category,
+        d: item.date,
+        a: item.author,
+        s: item.summary,
+        b: item.content,
+        img: (item.image && !item.image.startsWith('data:')) ? item.image : (item.images?.find(im => !im.startsWith('data:')) || 'assets/images/festival-pementasan.jpg')
+      };
+      const jsonStr = JSON.stringify(payload);
+      const b64 = btoa(unescape(encodeURIComponent(jsonStr)));
+      url.searchParams.set('bdata', b64);
+    }
+    return url.toString();
+  } catch (e) {
+    return window.location.origin + window.location.pathname + '?berita=' + encodeURIComponent(item.id);
+  }
+}
+
 window.openNewsModalById = function(id) {
   const data = getTorilinoData();
   const item = data.berita?.find(b => b.id === id);
-  if (!item) return;
+  if (!item) { showToast('Berita sedang disinkronkan atau tidak ditemukan di perangkat ini.', 'warning'); return; }
 
   const modalOverlay = document.getElementById('itemModal');
   const modalImg = document.getElementById('modalImg');
@@ -568,11 +597,8 @@ window.openNewsModalById = function(id) {
   if (modalShareBar) {
     modalShareBar.style.display = 'flex';
     
-    // Construct Direct Share Link
-    const url = new URL(window.location.href);
-    url.searchParams.set('berita', item.id);
-    url.hash = '';
-    const shareUrl = url.toString();
+    // Construct Direct Share Link with Portable Data
+    const shareUrl = buildShareableNewsUrl(item);
 
     // Copy link button
     const copyBtn = document.getElementById('modalBtnCopyLink');
@@ -610,11 +636,10 @@ window.openNewsModalById = function(id) {
   modalOverlay.classList.add('active');
   document.body.style.overflow = 'hidden';
 
-  // Update browser URL query parameter for deep link sharing
+  // Update browser URL query parameter for deep link sharing (supports portable payload)
   try {
-    const newUrl = new URL(window.location.href);
-    newUrl.searchParams.set('berita', item.id);
-    window.history.replaceState({ newsId: item.id }, '', newUrl.toString());
+    const portableUrl = buildShareableNewsUrl(item);
+    window.history.replaceState({ newsId: item.id }, '', portableUrl);
   } catch (e) {}
 };
 
@@ -640,14 +665,15 @@ window.copyNewsDirectLink = function(id, event) {
   }
   const data = getTorilinoData();
   const item = data.berita?.find(b => b.id === id);
+  if (!item) {
+    showToast('Data berita tidak ditemukan.', 'warning');
+    return;
+  }
 
-  const url = new URL(window.location.href);
-  url.searchParams.set('berita', id);
-  url.hash = '';
-  const shareUrl = url.toString();
+  const shareUrl = buildShareableNewsUrl(item);
 
   const handleSuccess = () => {
-    showToast('Tautan berita berhasil disalin ke clipboard! Siap dibagikan.', 'success');
+    showToast('Tautan berita berhasil disalin ke clipboard! Siap dibagikan ke WhatsApp / media sosial.', 'success');
   };
 
   if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -687,8 +713,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // Clean up ?berita= from URL bar
     try {
       const cleanUrl = new URL(window.location.href);
-      if (cleanUrl.searchParams.has('berita')) {
+      if (cleanUrl.searchParams.has('berita') || cleanUrl.searchParams.has('bdata')) {
         cleanUrl.searchParams.delete('berita');
+        cleanUrl.searchParams.delete('bdata');
         window.history.replaceState({}, '', cleanUrl.pathname + (cleanUrl.search ? cleanUrl.search : '') + (cleanUrl.hash ? cleanUrl.hash : ''));
       }
     } catch (e) {}
@@ -698,10 +725,44 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.target === modalOverlay) closeModal();
   });
 
-  // Check URL on load for direct deep link (e.g. ?berita=news1 or #berita-news1)
+  // Check URL on load for direct deep link (supports portable news payload)
   function checkUrlForDirectNews() {
     try {
       const params = new URLSearchParams(window.location.search);
+      const bdata = params.get('bdata');
+
+      // Auto-decode portable news link and save to recipient's local feed
+      if (bdata) {
+        try {
+          const jsonStr = decodeURIComponent(escape(atob(bdata)));
+          const payload = JSON.parse(jsonStr);
+          if (payload && payload.t) {
+            const sharedItem = {
+              id: payload.i || ('news_' + Date.now()),
+              title: payload.t,
+              category: payload.c || 'Warta Sanggar',
+              date: payload.d || 'Terbaru',
+              author: payload.a || 'Humas Torilino',
+              summary: payload.s || '',
+              content: payload.b || payload.s || '',
+              image: payload.img || 'assets/images/festival-pementasan.jpg',
+              images: [payload.img || 'assets/images/festival-pementasan.jpg']
+            };
+
+            const localData = getTorilinoData();
+            if (!localData.berita) localData.berita = [];
+            const existingIdx = localData.berita.findIndex(b => b.id === sharedItem.id);
+            if (existingIdx === -1) {
+              localData.berita.unshift(sharedItem);
+              saveTorilinoData(localData);
+              renderPublicWebsite();
+            }
+          }
+        } catch (err) {
+          console.error("Error decoding portable news link", err);
+        }
+      }
+
       const newsId = params.get('berita') || params.get('news') || params.get('id');
       if (newsId) {
         setTimeout(() => {
