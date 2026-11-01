@@ -6,7 +6,7 @@
 const TORILINO_DEFAULT_DATA = {
   identity: {
     brandName: "TORILINO",
-    brandSubtitle: "Sanggar Seni • Sigi Sulteng",
+    brandSubtitle: "Sanggar Seni \u2022 Sigi Sulteng",
     logoUrl: "assets/images/logo.jpg",
     heroTitle: "Melestarikan Marwah Adat, Merayakan Harmoni Torilino",
     heroSubtitle: "Selamat datang di gerbang resmi Sanggar Seni Torilino. Dari Desa Tinggede, Kabupaten Sigi, kami merawat pusaka tradisi leluhur tanah Kaili melalui keanggunan gerak tari, magisnya dawai dan tabuhan Kakula, serta karya seni kontemporer generasi penerus bangsa.",
@@ -21,28 +21,28 @@ const TORILINO_DEFAULT_DATA = {
     title: "Tentang Sanggar Seni Torilino",
     subtitle: "Memaknai jejak peradaban tanah Kaili sebagai jembatan persaudaraan, keindahan estetika, dan dedikasi abadi bagi bumi pertiwi Sulawesi Tengah.",
     falsafahTitle: "Makna \"To Rilino\"",
-    falsafahDesc: "\"To Rilino\" dalam bahasa Kaili bermakna \"Manusia di Muka Bumi\" — pengingat bahwa manusia hidup selaras menjaga alam, adat, dan seni.",
+    falsafahDesc: "\"To Rilino\" dalam bahasa Kaili bermakna \"Manusia di Muka Bumi\" \u2014 pengingat bahwa manusia hidup selaras menjaga alam, adat, dan seni.",
     mainText1: "Sanggar Seni Torilino berkedudukan di Desa Tinggede, Kecamatan Marawola, Kabupaten Sigi, Sulawesi Tengah.",
     mainText2: "Berakar dari kepedulian mendalam terhadap kelestarian seni karuhun suku Kaili yang kaya akan filosofi kehidupan, Sanggar Seni Torilino hadir sebagai wadah berkumpulnya para empu tradisi, penari muda, musisi etnik, dan pegiat kebudayaan. Kami meyakini bahwa kesenian bukan sekadar tontonan, melainkan tuntunan batin yang mempererat persaudaraan Nosarara Nosabatutu (Bersaudara dan Bersatu).",
     mainText3: "Melalui karya tari tradisi, tabuhan genta Kakula, seruling bambu Lalove, hingga teater kreasi kontemporer, Torilino konsisten mengibarkan panji kebudayaan Sulawesi Tengah di kancah daerah maupun panggung nasional.",
     values: [
       {
-        icon: "🌿",
+        icon: "\u{1F6E1}\uFE0F",
         title: "Pelestarian Murni",
         desc: "Menjaga keaslian ragam gerak tarian sakral dan tata tabuh musik tradisi Kaili tanpa kehilangan pakem leluhur."
       },
       {
-        icon: "✨",
+        icon: "\u2728",
         title: "Inovasi & Kreasi",
         desc: "Melahirkan karya-karya tari kreasi baru yang segar dan relevan dengan generasi muda era masa kini."
       },
       {
-        icon: "🤝",
+        icon: "\u{1F91D}",
         title: "Semangat Nosarara",
         desc: "Menjadikan sanggar sebagai rumah kebersamaan, toleransi, dan gotong royong bagi seluruh lapisan masyarakat."
       },
       {
-        icon: "🎓",
+        icon: "\u{1F393}",
         title: "Pendidikan Generasi",
         desc: "Mendidik anak-anak dan remaja agar memiliki karakter beradab dan kecintaan mendalam pada tanah kelahirannya."
       }
@@ -180,40 +180,40 @@ const TORILINO_DEFAULT_DATA = {
       "Membangun jejaring kolaborasi dengan pemerintah daerah, komunitas seni, perguruan tinggi, dan industri kreatif."
     ],
     pengurus: [
-      { role: "Pembina Adat & Sanggar", name: "Tokoh Adat Kaili Sigi", desc: "Pengarah Nilai Kebudayaan & Adat Istiadat", icon: "🏛️" },
-      { role: "Ketua Sanggar", name: "Pimpinan Sanggar Torilino", desc: "Penanggung Jawab Kebijakan & Manajemen Seni", icon: "👑" },
-      { role: "Sekretaris", name: "Sekretariat Torilino", desc: "Administrasi, Kemitraan & Tata Arsip Seni", icon: "📋" },
-      { role: "Bendahara", name: "Pengelola Keuangan", desc: "Akuntabilitas Finansial & Aset Sanggar", icon: "💼" },
-      { role: "Koreografer / Bidang Tari", name: "Penata Tari Torilino", desc: "Pelatih Tari Klasik Kaili & Tari Kreasi Baru", icon: "💃" },
-      { role: "Komposer / Musik Kakula", name: "Penata Tabuh & Lalove", desc: "Pengrawit Ansambel Kakula, Gimba & Lalove", icon: "🎵" },
-      { role: "Divisi Humas & Kreatif", name: "Tim Media & Publikasi", desc: "Dokumentasi, Layanan Tamu & Hubungan Publik", icon: "📢" }
+      { role: "Pembina Adat & Sanggar", name: "Tokoh Adat Kaili Sigi", desc: "Pengarah Nilai Kebudayaan & Adat Istiadat", icon: "\u{1F6E1}\uFE0F" },
+      { role: "Ketua Sanggar", name: "Pimpinan Sanggar Torilino", desc: "Penanggung Jawab Kebijakan & Manajemen Seni", icon: "\u{1F464}" },
+      { role: "Sekretaris", name: "Sekretariat Torilino", desc: "Administrasi, Kemitraan & Tata Arsip Seni", icon: "\u{1F4DD}" },
+      { role: "Bendahara", name: "Pengelola Keuangan", desc: "Akuntabilitas Finansial & Aset Sanggar", icon: "\u{1F4BC}" },
+      { role: "Koreografer / Bidang Tari", name: "Penata Tari Torilino", desc: "Pelatih Tari Klasik Kaili & Tari Kreasi Baru", icon: "\u{1F483}" },
+      { role: "Komposer / Musik Kakula", name: "Penata Tabuh & Lalove", desc: "Pengrawit Ansambel Kakula, Gimba & Lalove", icon: "\u{1F3B5}" },
+      { role: "Divisi Humas & Kreatif", name: "Tim Media & Publikasi", desc: "Dokumentasi, Layanan Tamu & Hubungan Publik", icon: "\u{1F4E2}" }
     ],
     legalitas: [
-      { komponen: "Nama Lembaga", keterangan: "SANGGAR SENI TORILINO", status: "✓ Terdaftar Resmi" },
-      { komponen: "Bidang Kesenian", keterangan: "Seni Pertunjukan Tradisional & Kontemporer (Tari, Musik Kakula, Teater Kaili)", status: "✓ Aktif" },
-      { komponen: "Wilayah Hukum", keterangan: "Desa Tinggede, Kecamatan Marawola, Kabupaten Sigi, Provinsi Sulawesi Tengah", status: "✓ Terverifikasi" },
-      { komponen: "Nomor Induk Kesenian (NIK)", keterangan: "Terdata pada Dinas Pendidikan dan Kebudayaan Kabupaten Sigi", status: "✓ Sah" },
-      { komponen: "Kontak Resmi", keterangan: "0823-4883-5499", status: "✓ Aktif 24/7" },
-      { komponen: "Basis Wilayah Adat", keterangan: "Tanah Kaili (Lembah Palu & Kabupaten Sigi)", status: "✓ Karuhun" }
+      { komponen: "Nama Lembaga", keterangan: "SANGGAR SENI TORILINO", status: "\u2713 Terdaftar Resmi" },
+      { komponen: "Bidang Kesenian", keterangan: "Seni Pertunjukan Tradisional & Kontemporer (Tari, Musik Kakula, Teater Kaili)", status: "\u2713 Aktif" },
+      { komponen: "Wilayah Hukum", keterangan: "Desa Tinggede, Kecamatan Marawola, Kabupaten Sigi, Provinsi Sulawesi Tengah", status: "\u2713 Terverifikasi" },
+      { komponen: "Nomor Induk Kesenian (NIK)", keterangan: "Terdata pada Dinas Pendidikan dan Kebudayaan Kabupaten Sigi", status: "\u2713 Sah" },
+      { komponen: "Kontak Resmi", keterangan: "0823-4883-5499", status: "\u2713 Aktif 24/7" },
+      { komponen: "Basis Wilayah Adat", keterangan: "Tanah Kaili (Lembah Palu & Kabupaten Sigi)", status: "\u2713 Karuhun" }
     ],
     programKerja: [
       {
-        icon: "📅",
+        icon: "\u{1F4D6}",
         title: "Latihan Reguler & Olah Rasa",
         desc: "Jadwal latihan berkala 3 kali seminggu untuk pengasahan teknik olah tubuh penari dan sinkronisasi ketukan musisi Kakula."
       },
       {
-        icon: "🎪",
+        icon: "\u{1F3AD}",
         title: "Layanan Pementasan Profesional",
         desc: "Melayani undangan upacara penyambutan tamu VVIP, resepsi pernikahan adat Kaili, festival budaya, hingga event korporasi."
       },
       {
-        icon: "🌱",
+        icon: "\u{1F31F}",
         title: "Kaderisasi Seniman Cilik",
         desc: "Pemberian beasiswa pelatihan seni budaya gratis bagi anak-anak usia dini di sekitar wilayah Desa Tinggede Marawola."
       },
       {
-        icon: "📚",
+        icon: "\u{1F4DC}",
         title: "Inventarisasi Syair & Tabuhan Tradisi",
         desc: "Pencatatan notasi dan falsafah lagu-lagu rakyat Kaili kuno agar tidak tergerus arus perkembangan zaman modern."
       }
@@ -222,17 +222,20 @@ const TORILINO_DEFAULT_DATA = {
   kontak: {
     alamat: "Desa Tinggede, Kecamatan Marawola, Kabupaten Sigi, Provinsi Sulawesi Tengah",
     telepon: "0823-4883-5499",
-    jamLayanan: "Senin – Minggu: 08.00 – 21.00 WITA",
+    jamLayanan: "Senin \u2013 Minggu: 08.00 \u2013 21.00 WITA",
     jadwalLatihan: "Latihan Tari & Musik: Rabu, Jumat, & Minggu Sore",
     mapsUrl: "https://maps.google.com/?q=Desa+Tinggede+Kecamatan+Marawola+Kabupaten+Sigi+Sulawesi+Tengah"
   }
 };
 
-const STORAGE_KEY = 'torilino_site_data_v1';
+const STORAGE_KEY = 'torilino_site_data_v2';
 
 // Get current data from localStorage or fallback to default
 function getTorilinoData() {
   try {
+    if (localStorage.getItem('torilino_site_data_v1')) {
+      localStorage.removeItem('torilino_site_data_v1');
+    }
     const raw = localStorage.getItem(STORAGE_KEY);
     let data;
     if (!raw) {
@@ -260,7 +263,6 @@ function getTorilinoData() {
 function saveTorilinoData(data) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    // Trigger storage event for live updates
     window.dispatchEvent(new Event('torilino-data-updated'));
     return true;
   } catch (e) {

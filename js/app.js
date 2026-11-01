@@ -1,4 +1,4 @@
-/**
+﻿/**
  * SANGGAR SENI TORILINO - OFFICIAL WEBSITE JAVASCRIPT
  * Dynamic rendering from central data store (data.js), live updates, modals, audio, and navigation
  */
@@ -149,11 +149,11 @@ document.addEventListener('DOMContentLoaded', () => {
       const encodedMsg = encodeURIComponent(
         `Halo Sanggar Seni Torilino,\n\n` +
         `Saya ingin menanyakan informasi / memesan pementasan seni budaya:\n` +
-        `â€¢ Nama: ${name}\n` +
-        `â€¢ Kontak / WA: ${phone}\n` +
-        `â€¢ Jenis Layanan: ${service}\n` +
-        `â€¢ Rencana Tanggal Acara: ${date || 'Menyesuaikan'}\n` +
-        `â€¢ Catatan / Pesan: ${message || 'Mohon informasi paket dan ketersediaan jadwal.'}\n\n` +
+        `- Nama: ${name}\n` +
+        `- Kontak / WA: ${phone}\n` +
+        `- Jenis Layanan: ${service}\n` +
+        `- Rencana Tanggal Acara: ${date || "Menyesuaikan"}\n` +
+        `- Catatan / Pesan: ${message || "Mohon informasi paket dan ketersediaan jadwal."}\n\n` +
         `Terima kasih!\nAlamat Sanggar: ${data.kontak.alamat}`
       );
 
@@ -331,7 +331,7 @@ function renderPublicWebsite() {
   if (orgGrid && data.profil.pengurus) {
     orgGrid.innerHTML = data.profil.pengurus.map(p => `
       <div class="org-card">
-        <div class="org-avatar-box">${p.icon || 'ðŸ‘¤'}</div>
+        <div class="org-avatar-box">${p.icon || "&#128100;"}</div>
         <span class="org-role">${p.role}</span>
         <h4 class="org-name">${p.name}</h4>
         <p class="org-desc">${p.desc}</p>
@@ -354,7 +354,7 @@ function renderPublicWebsite() {
   if (programListEl && data.profil.programKerja) {
     programListEl.innerHTML = data.profil.programKerja.map(p => `
       <div class="about-value-card">
-        <div class="value-icon">${p.icon || 'ðŸ“…'}</div>
+        <div class="value-icon">${p.icon || "&#128214;"}</div>
         <h4>${p.title}</h4>
         <p>${p.desc}</p>
       </div>
@@ -372,7 +372,7 @@ function renderPublicWebsite() {
         <div class="news-thumb">
           <img src="${photos[0]}" alt="${item.title}">
           <span class="news-date-badge">${item.date}</span>
-          ${photoCount > 1 ? `<span class="news-photo-count-tag">ðŸ“· ${photoCount} Foto</span>` : ''}
+          ${photoCount > 1 ? `<span class="news-photo-count-tag">${photoCount} Foto</span>` : ''}
         </div>
         <div class="news-body">
           <span class="news-category">${item.category}</span>
@@ -410,7 +410,7 @@ function renderPublicWebsite() {
   if (addressItem) addressItem.textContent = data.kontak.alamat;
   
   const highlightAddress = document.querySelector('.highlight-address');
-  if (highlightAddress) highlightAddress.textContent = `ðŸ“ ${data.kontak.alamat}`;
+  if (highlightAddress) highlightAddress.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; vertical-align:-2px; margin-right:4px;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg> ${data.kontak.alamat}`;
 
   const phoneLink = document.getElementById('telLinkNumber');
   if (phoneLink) {
@@ -443,8 +443,7 @@ function renderPublicWebsite() {
     `;
   }
   const footerContactBadge = document.querySelector('.footer-contact-badge');
-  if (footerContactBadge) {
-    footerContactBadge.textContent = `ðŸ“ž ${data.kontak.telepon}`;
+  if (footerContactBadge) { footerContactBadge.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; vertical-align:-2px; margin-right:4px;"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg> ${data.kontak.telepon}`;
   }
 }
 
@@ -740,7 +739,7 @@ window.showToast = function(msg, type = 'info') {
 
   const toast = document.createElement('div');
   toast.className = 'toast';
-  const icon = type === 'success' ? 'âœ…' : type === 'warning' ? 'âš ï¸' : 'ðŸŒ¿';
+  const icon = type === "success" ? "&check;" : type === "warning" ? "&excl;" : "&bull;";
   toast.innerHTML = `<span>${icon}</span> <span>${msg}</span>`;
 
   container.appendChild(toast);

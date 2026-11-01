@@ -1,4 +1,4 @@
-/**
+﻿/**
  * SANGGAR SENI TORILINO - ADMIN PANEL CONTROLLER
  * Full administrative suite to edit and manage:
  * - Logo & Identity
@@ -300,7 +300,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const badge = document.getElementById(statusBadgeId);
             if (badge) {
               const sizeKb = (file.size / 1024).toFixed(1);
-              badge.innerHTML = `✅ Foto berhasil dimuat: <strong>${file.name}</strong> (${sizeKb} KB)`;
+              badge.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" style="display:inline; vertical-align:-1px; margin-right:4px;"><polyline points="20 6 9 17 4 12"></polyline></svg> Foto berhasil dimuat: <strong>${file.name}</strong> (${sizeKb} KB)`;
               badge.style.display = 'inline-block';
             }
           }
@@ -412,8 +412,8 @@ document.addEventListener('DOMContentLoaded', () => {
           <p class="adm-item-desc">${item.shortDesc}</p>
         </div>
         <div class="adm-item-actions">
-          <button class="btn-adm-edit" onclick="editKarya('${item.id}')">✏️ Edit & Ganti Foto</button>
-          <button class="btn-adm-delete" onclick="deleteKarya('${item.id}')">🗑️ Hapus</button>
+          <button class="btn-adm-edit" onclick="editKarya('${item.id}')">Edit & Ganti Foto</button>
+          <button class="btn-adm-delete" onclick="deleteKarya('${item.id}')">Hapus</button>
         </div>
       </div>
     `).join('');
@@ -536,16 +536,16 @@ document.addEventListener('DOMContentLoaded', () => {
       <div class="adm-item-card">
         <div style="position: relative; flex-shrink: 0;">
           <img src="${item.image || (item.images && item.images[0]) || 'assets/images/festival-pementasan.jpg'}" alt="${item.title}" class="adm-item-thumb">
-          ${photoCount > 1 ? `<span style="position: absolute; bottom: 4px; right: 4px; background: rgba(0,0,0,0.75); color: #fff; font-size: 0.65rem; font-weight: 700; padding: 2px 6px; border-radius: 4px;">📷 ${photoCount} Foto</span>` : ''}
+          ${photoCount > 1 ? `<span style="position: absolute; bottom: 4px; right: 4px; background: rgba(0,0,0,0.75); color: #fff; font-size: 0.65rem; font-weight: 700; padding: 2px 6px; border-radius: 4px;">${photoCount} Foto</span>` : ''}
         </div>
         <div class="adm-item-info">
-          <span class="adm-badge-category">${item.category} • ${item.date}</span>
+          <span class="adm-badge-category">${item.category} &bull; ${item.date}</span>
           <h4 class="adm-item-title">${item.title}</h4>
           <p class="adm-item-desc">${item.summary}</p>
         </div>
         <div class="adm-item-actions">
-          <button class="btn-adm-edit" onclick="editBerita('${item.id}')">✏️ Edit (${photoCount} Foto)</button>
-          <button class="btn-adm-delete" onclick="deleteBerita('${item.id}')">🗑️ Hapus</button>
+          <button class="btn-adm-edit" onclick="editBerita('${item.id}')">Edit (${photoCount} Foto)</button>
+          <button class="btn-adm-delete" onclick="deleteBerita('${item.id}')">Hapus</button>
         </div>
       </div>
       `;
@@ -572,7 +572,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (currentBeritaPhotos.length === 0) {
       grid.innerHTML = `
         <div style="grid-column: 1 / -1; background: #ffffff; border: 1.5px dashed #cbd5e1; padding: 18px; border-radius: var(--radius-sm); text-align: center; color: var(--color-text-subtle); font-size: 0.84rem;">
-          📷 Belum ada foto yang dipilih. Silakan pilih foto dari komputer atau klik tombol preset di bawah (maksimal 5 foto).
+          Belum ada foto yang dipilih. Silakan pilih foto dari komputer atau klik tombol preset di bawah (maksimal 5 foto).
         </div>
       `;
       return;
@@ -580,9 +580,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     grid.innerHTML = currentBeritaPhotos.map((url, idx) => `
       <div class="adm-photo-slot ${idx === 0 ? 'is-cover' : ''}">
-        <button type="button" class="btn-remove-photo" title="Hapus foto ini" onclick="removeBeritaPhoto(${idx})">✕</button>
+        <button type="button" class="btn-remove-photo" title="Hapus foto ini" onclick="removeBeritaPhoto(${idx})">&times;</button>
         <img src="${url}" alt="Foto ${idx + 1}">
-        <span class="slot-badge">${idx === 0 ? '⭐ Sampul Utama' : `Foto ${idx + 1}`}</span>
+        <span class="slot-badge">${idx === 0 ? "Sampul Utama" : `Foto ${idx + 1}`}</span>
         ${idx > 0 ? `<button type="button" class="btn-set-cover" onclick="setBeritaCoverPhoto(${idx})">Jadikan Sampul</button>` : ''}
       </div>
     `).join('');
@@ -785,7 +785,7 @@ document.addEventListener('DOMContentLoaded', () => {
       <div class="adm-dynamic-row">
         <span class="adm-row-num">${idx + 1}</span>
         <input type="text" class="form-control adm-misi-input" value="${m}" required>
-        <button type="button" class="btn-adm-remove" onclick="removeMisiRow(this)">✕</button>
+        <button type="button" class="btn-adm-remove" onclick="removeMisiRow(this)">&times;</button>
       </div>
     `).join('');
   }
@@ -798,7 +798,7 @@ document.addEventListener('DOMContentLoaded', () => {
     row.innerHTML = `
       <span class="adm-row-num">${count}</span>
       <input type="text" class="form-control adm-misi-input" placeholder="Tuliskan butir misi baru..." required>
-      <button type="button" class="btn-adm-remove" onclick="removeMisiRow(this)">✕</button>
+      <button type="button" class="btn-adm-remove" onclick="removeMisiRow(this)">&times;</button>
     `;
     container.appendChild(row);
   };
@@ -813,13 +813,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     container.innerHTML = pengurusList.map((p, idx) => `
       <div class="adm-pengurus-card">
-        <div style="font-size: 1.8rem;">${p.icon || '👤'}</div>
-        <div style="flex-grow: 1;">
-          <input type="text" class="form-control form-control-sm adm-p-role" value="${p.role}" placeholder="Jabatan" style="font-weight:700; margin-bottom: 4px;">
+        <div style="font-size: 1.8rem;">&#128100;</div><div style="flex-grow: 1;"><input type="text" class="form-control form-control-sm adm-p-role" value="${p.role}" placeholder="Jabatan" style="font-weight:700; margin-bottom: 4px;">
           <input type="text" class="form-control form-control-sm adm-p-name" value="${p.name}" placeholder="Nama Pengurus" style="margin-bottom: 4px;">
           <input type="text" class="form-control form-control-sm adm-p-desc" value="${p.desc}" placeholder="Tugas / Peran">
         </div>
-        <button type="button" class="btn-adm-remove" onclick="this.closest('.adm-pengurus-card').remove()">✕</button>
+        <button type="button" class="btn-adm-remove" onclick="this.closest('.adm-pengurus-card').remove()">&times;</button>
       </div>
     `).join('');
   }
@@ -834,7 +832,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const name = card.querySelector('.adm-p-name').value.trim();
       const desc = card.querySelector('.adm-p-desc').value.trim();
       if (role && name) {
-        newList.push({ role, name, desc, icon: '👤' });
+        newList.push({ role, name, desc, icon: "" });
       }
     });
 
@@ -848,13 +846,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const div = document.createElement('div');
     div.className = 'adm-pengurus-card';
     div.innerHTML = `
-      <div style="font-size: 1.8rem;">👤</div>
-      <div style="flex-grow: 1;">
-        <input type="text" class="form-control form-control-sm adm-p-role" placeholder="Jabatan / Bidang" style="font-weight:700; margin-bottom: 4px;">
+      <div style="font-size: 1.8rem;">&#128100;</div><div style="flex-grow: 1;"><input type="text" class="form-control form-control-sm adm-p-role" placeholder="Jabatan / Bidang" style="font-weight:700; margin-bottom: 4px;">
         <input type="text" class="form-control form-control-sm adm-p-name" placeholder="Nama Pengurus" style="margin-bottom: 4px;">
         <input type="text" class="form-control form-control-sm adm-p-desc" placeholder="Tugas / Peran">
       </div>
-      <button type="button" class="btn-adm-remove" onclick="this.closest('.adm-pengurus-card').remove()">✕</button>
+      <button type="button" class="btn-adm-remove" onclick="this.closest('.adm-pengurus-card').remove()">&times;</button>
     `;
     container.appendChild(div);
   };
@@ -868,7 +864,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <td><input type="text" class="form-control form-control-sm adm-leg-komp" value="${l.komponen}"></td>
         <td><input type="text" class="form-control form-control-sm adm-leg-ket" value="${l.keterangan}"></td>
         <td><input type="text" class="form-control form-control-sm adm-leg-stat" value="${l.status}"></td>
-        <td><button type="button" class="btn-adm-remove" onclick="this.closest('tr').remove()">✕</button></td>
+        <td><button type="button" class="btn-adm-remove" onclick="this.closest('tr').remove()">&times;</button></td>
       </tr>
     `).join('');
   }
@@ -899,8 +895,8 @@ document.addEventListener('DOMContentLoaded', () => {
     tr.innerHTML = `
       <td><input type="text" class="form-control form-control-sm adm-leg-komp" placeholder="Contoh: Nomor Akta Notaris"></td>
       <td><input type="text" class="form-control form-control-sm adm-leg-ket" placeholder="Contoh: No. 12/AHU/2026"></td>
-      <td><input type="text" class="form-control form-control-sm adm-leg-stat" value="✓ Terverifikasi" placeholder="Status"></td>
-      <td><button type="button" class="btn-adm-remove" onclick="this.closest('tr').remove()">✕</button></td>
+      <td><input type="text" class="form-control form-control-sm adm-leg-stat" value="Terverifikasi" placeholder="Status"></td>
+      <td><button type="button" class="btn-adm-remove" onclick="this.closest('tr').remove()">&times;</button></td>
     `;
     tbody.appendChild(tr);
     tr.querySelector('.adm-leg-komp').focus();
@@ -921,13 +917,13 @@ document.addEventListener('DOMContentLoaded', () => {
         <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 10px;">
           <div style="width: 68px;">
             <label style="font-size: 0.72rem; color: var(--color-text-subtle); font-weight: 700; display: block; margin-bottom: 2px;">Ikon / Emoji</label>
-            <input type="text" class="form-control form-control-sm adm-prog-icon" value="${p.icon || '📅'}" style="text-align: center; font-size: 1.25rem; padding: 6px;">
+            <input type="text" class="form-control form-control-sm adm-prog-icon" value="${p.icon || """"}" style="text-align: center; font-size: 1.25rem; padding: 6px;">
           </div>
           <div style="flex-grow: 1;">
             <label style="font-size: 0.72rem; color: var(--color-text-subtle); font-weight: 700; display: block; margin-bottom: 2px;">Judul Program Kerja *</label>
             <input type="text" class="form-control form-control-sm adm-prog-title" value="${p.title || ''}" placeholder="Contoh: Latihan Reguler & Olah Rasa" style="font-weight: 700;">
           </div>
-          <button type="button" class="btn-adm-remove" title="Hapus Program" style="margin-top: 18px;" onclick="this.closest('.adm-program-card').remove()">✕</button>
+          <button type="button" class="btn-adm-remove" title="Hapus Program" style="margin-top: 18px;" onclick="this.closest('.adm-program-card').remove()">&times;</button>
         </div>
         <div>
           <label style="font-size: 0.72rem; color: var(--color-text-subtle); font-weight: 700; display: block; margin-bottom: 2px;">Deskripsi / Rincian Program *</label>
@@ -950,13 +946,13 @@ document.addEventListener('DOMContentLoaded', () => {
       <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 10px;">
         <div style="width: 68px;">
           <label style="font-size: 0.72rem; color: var(--color-text-subtle); font-weight: 700; display: block; margin-bottom: 2px;">Ikon / Emoji</label>
-          <input type="text" class="form-control form-control-sm adm-prog-icon" value="✨" style="text-align: center; font-size: 1.25rem; padding: 6px;">
+          <input type="text" class="form-control form-control-sm adm-prog-icon" value="" style="text-align: center; font-size: 1.25rem; padding: 6px;">
         </div>
         <div style="flex-grow: 1;">
           <label style="font-size: 0.72rem; color: var(--color-text-subtle); font-weight: 700; display: block; margin-bottom: 2px;">Judul Program Kerja *</label>
           <input type="text" class="form-control form-control-sm adm-prog-title" placeholder="Tuliskan nama program kerja baru..." style="font-weight: 700;">
         </div>
-        <button type="button" class="btn-adm-remove" title="Hapus Program" style="margin-top: 18px;" onclick="this.closest('.adm-program-card').remove()">✕</button>
+        <button type="button" class="btn-adm-remove" title="Hapus Program" style="margin-top: 18px;" onclick="this.closest('.adm-program-card').remove()">&times;</button>
       </div>
       <div>
         <label style="font-size: 0.72rem; color: var(--color-text-subtle); font-weight: 700; display: block; margin-bottom: 2px;">Deskripsi / Rincian Program *</label>
@@ -973,7 +969,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const newList = [];
 
     cards.forEach(card => {
-      const icon = card.querySelector('.adm-prog-icon').value.trim() || '📅';
+      const icon = card.querySelector('.adm-prog-icon').value.trim();
       const title = card.querySelector('.adm-prog-title').value.trim();
       const desc = card.querySelector('.adm-prog-desc').value.trim();
       if (title) {
