@@ -127,48 +127,21 @@ const TORILINO_DEFAULT_DATA = {
   ],
   berita: [
     {
-      id: "news1",
-      title: "Sanggar Seni Torilino Memukau Ribuan Penonton di Panggung Festival Budaya Kaili",
-      category: "Pementasan & Prestasi",
-      date: "24 Oktober 2026",
+      id: "padiatapa-bainaa-2026",
+      title: "Wujudkan Pengelolaan Ruang Berbasis Adat, Sanggar Seni Torilino Gelar Padiatapa/FPIC di Desa Bainaa Barat",
+      category: "PADIATAPA",
+      date: "1 Oktober 2026",
       author: "Humas Torilino Sigi",
-      image: "assets/images/festival-pementasan.jpg",
+      image: "assets/images/padiatapa-bainaa-1.jpg",
       images: [
-        "assets/images/festival-pementasan.jpg",
-        "assets/images/hero-dance.jpg",
-        "assets/images/musik-kakula.jpg"
+        "assets/images/padiatapa-bainaa-1.jpg",
+        "assets/images/padiatapa-bainaa-2.jpg",
+        "assets/images/padiatapa-bainaa-3.jpg",
+        "assets/images/padiatapa-bainaa-4.jpg",
+        "assets/images/padiatapa-bainaa-5.jpg"
       ],
-      summary: "Koreografi kolosal dengan tabuhan serentak genta Kakula dan obor api membakar antusiasme penonton pada perhelatan akbar Sulawesi Tengah di arena terbuka.",
-      content: "Pementasan agung Sanggar Seni Torilino asal Desa Tinggede, Kecamatan Marawola, Kabupaten Sigi berhasil memikat ribuan pasang mata pada malam puncak Festival Budaya Kaili Sulawesi Tengah.\n\nDengan membawakan koreografi kolosal berjudul \"Harmoni Tanah Kaili\", para penari dan pengrawit Kakula Torilino menampilkan keselarasan gerak ritmis berpadu obor tradisional dan kostum hijau bersulam benang emas. Tepuk tangan meriah dari para penonton dan jajaran tokoh adat memenuhi arena panggung terbuka.\n\nPemerintah Daerah menyampaikan apresiasi setinggi-tingginya kepada para pemuda binaan Sanggar Seni Torilino yang terus menjaga kemurnian seni tradisi seraya mengemasnya dengan standar pertunjukan kelas dunia."
-    },
-    {
-      id: "news2",
-      title: "Workshop Pewarisan Musik Kakula & Tari bagi Generasi Muda Desa Tinggede Sigi",
-      category: "Edukasi Budaya",
-      date: "15 Oktober 2026",
-      author: "Divisi Edukasi Sanggar",
-      image: "assets/images/workshop-budaya.jpg",
-      images: [
-        "assets/images/workshop-budaya.jpg",
-        "assets/images/tari-solo.jpg"
-      ],
-      summary: "Puluhan tunas muda bersemangat mempelajari ketukan dasar instrumen Kakula dan tata cara gerak tari penyambutan tamu khas Sigi.",
-      content: "Guna mencegah kepunahan seni tabuh tradisional di tengah era modernisasi digital, Sanggar Seni Torilino menyelenggarakan pelatihan intensif untuk generasi muda Desa Tinggede, Kecamatan Marawola, Sigi.\n\nKegiatan ini diikuti oleh puluhan pelajar tingkat SD, SMP, hingga SMA. Mereka diperkenalkan teknik dasar tabuhan genta Kakula, ketukan Gimba, serta sikap dasar tari Mokambu. Pendekatan ramah anak dan suasana terbuka membuat para peserta antusias mendalami seni karuhun mereka.\n\n\"Kami ingin anak-anak di Tinggede dan Sigi bangga dengan identitas budayanya. Menjadi anak muda yang berakar kuat pada nilai leluhur,\" tutur ketua Sanggar Seni Torilino."
-    },
-    {
-      id: "news3",
-      title: "Harmonisasi Dawai & Lalove: Eksplorasi Seni Etnik Torilino Menggetarkan Sigi",
-      category: "Kolaborasi Karya",
-      date: "02 Oktober 2026",
-      author: "Tim Kreatif Torilino",
-      image: "assets/images/musik-kakula.jpg",
-      images: [
-        "assets/images/musik-kakula.jpg",
-        "assets/images/festival-pementasan.jpg",
-        "assets/images/tari-solo.jpg"
-      ],
-      summary: "Eksplorasi musikal yang mempertemukan melodi sakral Lalove dengan tempo modern, mempertegas kedalaman identitas tradisi Sulawesi Tengah.",
-      content: "Harmoni nada magis dari seruling bambu Lalove bersatu padu dengan irama genta kuningan Kakula yang dibawakan oleh para pemusik senior Sanggar Seni Torilino.\n\nKarya komposisi ini membuktikan bahwa musik tradisional Kaili memiliki fleksibilitas tinggi dan kekayaan bunyi yang sangat memukau. Penonton diajak larut dalam suasana magis pegunungan dan lembah Sigi yang asri dan sarat sejarah."
+      summary: "Parigi Moutong, Sulawesi Tengah - Sanggar Seni Torilino bersama masyarakat adat Suku Lauje menggelar musyawarah Padiatapa/Free, Prior, and Informed Consent (FPIC) di Desa Bainaa Barat, Kecamatan Tinombo, Kabupaten Parigi Moutong, pada 29 September 2026. Kegiatan ini menjadi langkah awal pelaksanaan Program Etnoekologi Kelola Ruang Masyarakat Adat Suku Lauje untuk Kelestarian Lingkungan dan Mitigasi Perubahan Iklim yang didukung oleh Dana Indonesiana.",
+      content: "Parigi Moutong, Sulawesi Tengah \u2014 Sanggar Seni Torilino bersama masyarakat adat Suku Lauje menggelar musyawarah Persetujuan Atas Dasar Informasi Awal Tanpa Paksaan (Padiatapa) atau Free, Prior, and Informed Consent (FPIC) di Desa Bainaa Barat, Kecamatan Tinombo, Kabupaten Parigi Moutong, pada 29 September 2026.\n\nKegiatan musyawarah ini menjadi langkah awal yang sangat penting dalam pelaksanaan Program Etnoekologi Kelola Ruang Masyarakat Adat Suku Lauje untuk Kelestarian Lingkungan dan Mitigasi Perubahan Iklim yang didukung penuh melalui Program Dana Indonesiana.\n\nMusyawarah Padiatapa ini dihadiri langsung oleh para tokoh adat, dewan pemangku adat, pemerintah desa Bainaa Barat, Badan Permusyawaratan Desa (BPD), perwakilan perempuan adat, serta pemuda generasi penerus Suku Lauje. Kehadiran seluruh elemen ini mencerminkan komitmen bersama dalam memastikan setiap tahapan program berjalan atas persetujuan sukarela, terbuka, dan berakar pada nilai-nilai adat leluhur.\n\nMelalui kegiatan ini, Sanggar Seni Torilino memaparkan secara komprehensif rencana kerja pemetaan partisipatif ruang kelola adat, dokumentasi etnoekologi, serta revitalisasi pengetahuan lokal masyarakat adat Suku Lauje dalam menjaga ekosistem hutan, sumber mata air, dan keanekaragaman hayati dari ancaman krisis iklim.\n\nMasyarakat adat dan Pemerintah Desa Bainaa Barat menyambut hangat dan memberikan persetujuan penuh terhadap program ini. Kesepakatan tersebut dituangkan dalam Berita Acara Padiatapa resmi sebagai landasan hukum adat dan sosial demi masa depan kelestarian alam dan marwah kebudayaan tanah Lauje."
     }
   ],
   profil: {
@@ -228,13 +201,16 @@ const TORILINO_DEFAULT_DATA = {
   }
 };
 
-const STORAGE_KEY = 'torilino_site_data_v2';
+const STORAGE_KEY = 'torilino_site_data_v3';
 
 // Get current data from localStorage or fallback to default
 function getTorilinoData() {
   try {
     if (localStorage.getItem('torilino_site_data_v1')) {
       localStorage.removeItem('torilino_site_data_v1');
+    }
+    if (localStorage.getItem('torilino_site_data_v2')) {
+      localStorage.removeItem('torilino_site_data_v2');
     }
     const raw = localStorage.getItem(STORAGE_KEY);
     let data;
@@ -248,7 +224,7 @@ function getTorilinoData() {
     if (data && data.berita) {
       data.berita.forEach(b => {
         if (!b.images || !Array.isArray(b.images) || b.images.length === 0) {
-          b.images = b.image ? [b.image] : ['assets/images/festival-pementasan.jpg'];
+          b.images = b.image ? [b.image] : ['assets/images/padiatapa-bainaa-1.jpg'];
         }
       });
     }

@@ -365,7 +365,7 @@ function renderPublicWebsite() {
   const newsGrid = document.querySelector('.news-grid');
   if (newsGrid && data.berita) {
     newsGrid.innerHTML = data.berita.map(item => {
-      const photos = (item.images && item.images.length > 0) ? item.images : (item.image ? [item.image] : ['assets/images/festival-pementasan.jpg']);
+      const photos = (item.images && item.images.length > 0) ? item.images : (item.image ? [item.image] : ['assets/images/padiatapa-bainaa-1.jpg']);
       const photoCount = photos.length;
       return `
       <article class="news-card">
@@ -515,8 +515,12 @@ function buildShareableNewsUrl(item) {
     const url = new URL(base);
     url.searchParams.set('berita', item.id);
 
-    const isDefault = ['news1', 'news2', 'news3'].includes(item.id);
+    const isDefault = (typeof TORILINO_DEFAULT_DATA !== 'undefined' && TORILINO_DEFAULT_DATA.berita) ?
+      TORILINO_DEFAULT_DATA.berita.some(b => b.id === item.id) :
+      (item.id === 'padiatapa-bainaa-2026');
+
     if (!isDefault) {
+      let cleanImg = (item.image && !item.image.startsWith('data:')) ? item.image : (item.images?.find(im => im && !im.startsWith('data:')) || 'assets/images/padiatapa-bainaa-1.jpg');
       const payload = {
         i: item.id,
         t: item.title,
@@ -525,7 +529,7 @@ function buildShareableNewsUrl(item) {
         a: item.author,
         s: item.summary,
         b: item.content,
-        img: (item.image && !item.image.startsWith('data:')) ? item.image : (item.images?.find(im => !im.startsWith('data:')) || 'assets/images/festival-pementasan.jpg')
+        img: cleanImg
       };
       const jsonStr = JSON.stringify(payload);
       const b64 = btoa(unescape(encodeURIComponent(jsonStr)));
@@ -553,7 +557,7 @@ window.openNewsModalById = function(id) {
   const modalWaActionContainer = document.getElementById('modalWaActionContainer');
 
   // Multi-photo gallery handling (up to 5 photos)
-  const photos = (item.images && item.images.length > 0) ? item.images : (item.image ? [item.image] : ['assets/images/festival-pementasan.jpg']);
+  const photos = (item.images && item.images.length > 0) ? item.images : (item.image ? [item.image] : ['assets/images/padiatapa-bainaa-1.jpg']);
   modalImg.src = photos[0];
   modalImg.alt = item.title;
 
@@ -745,8 +749,8 @@ document.addEventListener('DOMContentLoaded', () => {
               author: payload.a || 'Humas Torilino',
               summary: payload.s || '',
               content: payload.b || payload.s || '',
-              image: payload.img || 'assets/images/festival-pementasan.jpg',
-              images: [payload.img || 'assets/images/festival-pementasan.jpg']
+              image: payload.img || 'assets/images/padiatapa-bainaa-1.jpg',
+              images: [payload.img || 'assets/images/padiatapa-bainaa-1.jpg']
             };
 
             const localData = getTorilinoData();
