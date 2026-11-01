@@ -75,7 +75,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.body.style.overflow = '';
   };
 
-  const handleAdminAccessRequest = (e) => {
+  window.handleAdminAccessRequest = (e) => {
     if (e) e.preventDefault();
     if (isAdminLoggedIn()) {
       openAdmin();
@@ -84,8 +84,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
-  btnOpenAdmin?.addEventListener('click', handleAdminAccessRequest);
-  navLinkAdmin?.addEventListener('click', handleAdminAccessRequest);
+  btnOpenAdmin?.addEventListener('click', window.handleAdminAccessRequest);
+  navLinkAdmin?.addEventListener('click', window.handleAdminAccessRequest);
   btnCloseAdmin?.addEventListener('click', closeAdmin);
   btnCloseLoginModal?.addEventListener('click', hideLoginModal);
 
@@ -917,7 +917,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 10px;">
           <div style="width: 68px;">
             <label style="font-size: 0.72rem; color: var(--color-text-subtle); font-weight: 700; display: block; margin-bottom: 2px;">Ikon / Emoji</label>
-            <input type="text" class="form-control form-control-sm adm-prog-icon" value="${p.icon || """"}" style="text-align: center; font-size: 1.25rem; padding: 6px;">
+            <input type="text" class="form-control form-control-sm adm-prog-icon" value="${p.icon || ''}" style="text-align: center; font-size: 1.25rem; padding: 6px;">
           </div>
           <div style="flex-grow: 1;">
             <label style="font-size: 0.72rem; color: var(--color-text-subtle); font-weight: 700; display: block; margin-bottom: 2px;">Judul Program Kerja *</label>
