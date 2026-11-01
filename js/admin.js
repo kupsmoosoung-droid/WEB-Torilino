@@ -234,7 +234,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   beritaFormImage?.addEventListener('input', () => {
-    if (beritaImagePreview) beritaImagePreview.src = beritaFormImage.value || 'assets/images/festival-pementasan.jpg';
+    if (beritaImagePreview) beritaImagePreview.src = beritaFormImage.value || 'assets/images/padiatapa-bainaa-1.jpg';
   });
 
   // Reusable File Uploader using FileReader + Canvas Compression for Optimal Storage
@@ -535,7 +535,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return `
       <div class="adm-item-card">
         <div style="position: relative; flex-shrink: 0;">
-          <img src="${item.image || (item.images && item.images[0]) || 'assets/images/festival-pementasan.jpg'}" alt="${item.title}" class="adm-item-thumb">
+          <img src="${item.image || (item.images && item.images[0]) || 'assets/images/padiatapa-bainaa-1.jpg'}" alt="${item.title}" class="adm-item-thumb">
           ${photoCount > 1 ? `<span style="position: absolute; bottom: 4px; right: 4px; background: rgba(0,0,0,0.75); color: #fff; font-size: 0.65rem; font-weight: 700; padding: 2px 6px; border-radius: 4px;">${photoCount} Foto</span>` : ''}
         </div>
         <div class="adm-item-info">
@@ -691,7 +691,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('beritaFormDate').value = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
     document.getElementById('beritaFormAuthor').value = 'Humas Sanggar Torilino';
     
-    currentBeritaPhotos = ['assets/images/festival-pementasan.jpg'];
+    currentBeritaPhotos = ['assets/images/padiatapa-bainaa-1.jpg'];
     renderAdminBeritaPhotosGrid();
 
     if (admUploadBeritaInput) admUploadBeritaInput.value = '';
@@ -719,7 +719,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } else if (item.image) {
       currentBeritaPhotos = [item.image];
     } else {
-      currentBeritaPhotos = ['assets/images/festival-pementasan.jpg'];
+      currentBeritaPhotos = ['assets/images/padiatapa-bainaa-1.jpg'];
     }
     renderAdminBeritaPhotosGrid();
 
@@ -747,7 +747,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const data = getTorilinoData();
 
     if (currentBeritaPhotos.length === 0) {
-      currentBeritaPhotos = ['assets/images/festival-pementasan.jpg'];
+      currentBeritaPhotos = ['assets/images/padiatapa-bainaa-1.jpg'];
     }
 
     const primaryImage = currentBeritaPhotos[0];
