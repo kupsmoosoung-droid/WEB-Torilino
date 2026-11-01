@@ -1,4 +1,4 @@
-/**
+﻿/**
  * SANGGAR SENI TORILINO - OFFICIAL WEBSITE JAVASCRIPT
  * Dynamic rendering from central data store (data.js), live updates, modals, audio, and navigation
  */
@@ -12,22 +12,63 @@ document.addEventListener('DOMContentLoaded', () => {
     renderPublicWebsite();
   });
 
-  // 1. Mobile Menu Toggle
+  // 1. Mobile Menu Toggle & Backdrop Overlay
   const mobileToggle = document.getElementById('mobileToggle');
   const navMenu = document.getElementById('navMenu');
+  const navBackdrop = document.getElementById('mobileNavBackdrop');
+
+  function closeMobileNav() {
+    navMenu?.classList.remove('open');
+    mobileToggle?.classList.remove('active');
+    mobileToggle?.setAttribute('aria-expanded', 'false');
+    navBackdrop?.classList.remove('active');
+    document.body.classList.remove('nav-open');
+  }
+
+  function openMobileNav() {
+    navMenu?.classList.add('open');
+    mobileToggle?.classList.add('active');
+    mobileToggle?.setAttribute('aria-expanded', 'true');
+    navBackdrop?.classList.add('active');
+    document.body.classList.add('nav-open');
+  }
 
   if (mobileToggle && navMenu) {
-    mobileToggle.addEventListener('click', () => {
-      navMenu.classList.toggle('open');
-      const isExpanded = navMenu.classList.contains('open');
-      mobileToggle.setAttribute('aria-expanded', isExpanded);
+    mobileToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (navMenu.classList.contains('open')) {
+        closeMobileNav();
+      } else {
+        openMobileNav();
+      }
     });
 
-    // Close menu when clicking link
+    // Close menu when clicking any nav link
     navMenu.querySelectorAll('.nav-link').forEach(link => {
       link.addEventListener('click', () => {
-        navMenu.classList.remove('open');
+        closeMobileNav();
       });
+    });
+
+    // Close menu when clicking backdrop
+    if (navBackdrop) {
+      navBackdrop.addEventListener('click', () => {
+        closeMobileNav();
+      });
+    }
+
+    // Close menu when clicking outside
+    document.addEventListener('click', (e) => {
+      if (!navMenu.contains(e.target) && !mobileToggle.contains(e.target) && navMenu.classList.contains('open')) {
+        closeMobileNav();
+      }
+    });
+
+    // Close menu on Escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && navMenu.classList.contains('open')) {
+        closeMobileNav();
+      }
     });
   }
 
@@ -108,11 +149,11 @@ document.addEventListener('DOMContentLoaded', () => {
       const encodedMsg = encodeURIComponent(
         `Halo Sanggar Seni Torilino,\n\n` +
         `Saya ingin menanyakan informasi / memesan pementasan seni budaya:\n` +
-        `• Nama: ${name}\n` +
-        `• Kontak / WA: ${phone}\n` +
-        `• Jenis Layanan: ${service}\n` +
-        `• Rencana Tanggal Acara: ${date || 'Menyesuaikan'}\n` +
-        `• Catatan / Pesan: ${message || 'Mohon informasi paket dan ketersediaan jadwal.'}\n\n` +
+        `â€¢ Nama: ${name}\n` +
+        `â€¢ Kontak / WA: ${phone}\n` +
+        `â€¢ Jenis Layanan: ${service}\n` +
+        `â€¢ Rencana Tanggal Acara: ${date || 'Menyesuaikan'}\n` +
+        `â€¢ Catatan / Pesan: ${message || 'Mohon informasi paket dan ketersediaan jadwal.'}\n\n` +
         `Terima kasih!\nAlamat Sanggar: ${data.kontak.alamat}`
       );
 
@@ -290,7 +331,7 @@ function renderPublicWebsite() {
   if (orgGrid && data.profil.pengurus) {
     orgGrid.innerHTML = data.profil.pengurus.map(p => `
       <div class="org-card">
-        <div class="org-avatar-box">${p.icon || '👤'}</div>
+        <div class="org-avatar-box">${p.icon || 'ðŸ‘¤'}</div>
         <span class="org-role">${p.role}</span>
         <h4 class="org-name">${p.name}</h4>
         <p class="org-desc">${p.desc}</p>
@@ -313,7 +354,7 @@ function renderPublicWebsite() {
   if (programListEl && data.profil.programKerja) {
     programListEl.innerHTML = data.profil.programKerja.map(p => `
       <div class="about-value-card">
-        <div class="value-icon">${p.icon || '📅'}</div>
+        <div class="value-icon">${p.icon || 'ðŸ“…'}</div>
         <h4>${p.title}</h4>
         <p>${p.desc}</p>
       </div>
@@ -331,7 +372,7 @@ function renderPublicWebsite() {
         <div class="news-thumb">
           <img src="${photos[0]}" alt="${item.title}">
           <span class="news-date-badge">${item.date}</span>
-          ${photoCount > 1 ? `<span class="news-photo-count-tag">📷 ${photoCount} Foto</span>` : ''}
+          ${photoCount > 1 ? `<span class="news-photo-count-tag">ðŸ“· ${photoCount} Foto</span>` : ''}
         </div>
         <div class="news-body">
           <span class="news-category">${item.category}</span>
@@ -369,7 +410,7 @@ function renderPublicWebsite() {
   if (addressItem) addressItem.textContent = data.kontak.alamat;
   
   const highlightAddress = document.querySelector('.highlight-address');
-  if (highlightAddress) highlightAddress.textContent = `📍 ${data.kontak.alamat}`;
+  if (highlightAddress) highlightAddress.textContent = `ðŸ“ ${data.kontak.alamat}`;
 
   const phoneLink = document.getElementById('telLinkNumber');
   if (phoneLink) {
@@ -403,7 +444,7 @@ function renderPublicWebsite() {
   }
   const footerContactBadge = document.querySelector('.footer-contact-badge');
   if (footerContactBadge) {
-    footerContactBadge.textContent = `📞 ${data.kontak.telepon}`;
+    footerContactBadge.textContent = `ðŸ“ž ${data.kontak.telepon}`;
   }
 }
 
@@ -699,7 +740,7 @@ window.showToast = function(msg, type = 'info') {
 
   const toast = document.createElement('div');
   toast.className = 'toast';
-  const icon = type === 'success' ? '✅' : type === 'warning' ? '⚠️' : '🌿';
+  const icon = type === 'success' ? 'âœ…' : type === 'warning' ? 'âš ï¸' : 'ðŸŒ¿';
   toast.innerHTML = `<span>${icon}</span> <span>${msg}</span>`;
 
   container.appendChild(toast);
