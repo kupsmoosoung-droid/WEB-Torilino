@@ -1,4 +1,4 @@
-﻿/**
+/**
  * SANGGAR SENI TORILINO - OFFICIAL WEBSITE JAVASCRIPT
  * Dynamic rendering from central data store (data.js), live updates, modals, audio, and navigation
  */
