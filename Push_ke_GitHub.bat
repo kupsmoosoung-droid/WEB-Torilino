@@ -1,7 +1,7 @@
 @echo off
 title Push Proyek Sanggar Torilino ke GitHub (kupsmoosoung-droid)
 set "PATH=%USERPROFILE%\AppData\Local\Programs\MinGit\cmd;%PATH%"
-cd /d "C:\Users\herdi\Documents\Torilino-Web"
+cd /d "%~dp0"
 
 echo ==============================================================
 echo       MENGUNGGAH PROYEK SANGGAR SENI TORILINO KE GITHUB
