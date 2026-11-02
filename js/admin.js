@@ -983,7 +983,84 @@ document.addEventListener('DOMContentLoaded', () => {
     showToast('Program kerja unggulan berhasil disimpan!', 'success');
   };
 
-  // 9. BACKUP & RESTORE / FACTORY RESET
+  // 9. BACKUP & RESTORE / FACTORY RESET / PUBLISH DATA.JS
+  function exportDataJs() {
+    const data = getTorilinoData();
+    const dataClone = JSON.parse(JSON.stringify(data));
+    const timestamp = Date.now();
+    const jsContent = `/**
+ * SANGGAR SENI TORILINO - DATA MANAGEMENT STORE
+ * Handles default data state, localStorage persistence, and CRUD sync
+ * Terakhir diperbarui: ${new Date().toLocaleString('id-ID')}
+ */
+
+const TORILINO_DEFAULT_DATA = ${JSON.stringify(dataClone, null, 2)};
+
+const STORAGE_KEY = 'torilino_site_data_v${timestamp}';
+
+// Get current data from localStorage or fallback to default
+function getTorilinoData() {
+  try {
+    for (let i = 1; i <= 50; i++) {
+      const oldKey = 'torilino_site_data_v' + i;
+      if (localStorage.getItem(oldKey) && oldKey !== STORAGE_KEY) {
+        localStorage.removeItem(oldKey);
+      }
+    }
+    const raw = localStorage.getItem(STORAGE_KEY);
+    let data;
+    if (!raw) {
+      saveTorilinoData(TORILINO_DEFAULT_DATA);
+      data = JSON.parse(JSON.stringify(TORILINO_DEFAULT_DATA));
+    } else {
+      data = JSON.parse(raw);
+    }
+    if (data && data.berita) {
+      data.berita.forEach(b => {
+        if (!b.images || !Array.isArray(b.images) || b.images.length === 0) {
+          b.images = b.image ? [b.image] : ['assets/images/padiatapa-bainaa-1.jpg'];
+        }
+      });
+    }
+    return data;
+  } catch (e) {
+    console.error("Error reading localStorage, using default", e);
+    return JSON.parse(JSON.stringify(TORILINO_DEFAULT_DATA));
+  }
+}
+
+// Save modified data to localStorage
+function saveTorilinoData(data) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    window.dispatchEvent(new Event('torilino-data-updated'));
+    return true;
+  } catch (e) {
+    console.error("Error saving data to localStorage", e);
+    return false;
+  }
+}
+
+// Reset data to initial default state
+function resetTorilinoData() {
+  saveTorilinoData(TORILINO_DEFAULT_DATA);
+}
+`;
+
+    const blob = new Blob([jsContent], { type: 'text/javascript;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'data.js';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('File data.js berhasil diunduh! Silakan jalankan file Push_ke_GitHub.bat untuk mempublikasikannya ke web publik.', 'success');
+  }
+
+  document.getElementById('btnExportDataJs')?.addEventListener('click', exportDataJs);
+  document.getElementById('btnPublishLive')?.addEventListener('click', exportDataJs);
   // Export JSON
   document.getElementById('btnExportJson')?.addEventListener('click', () => {
     const data = getTorilinoData();

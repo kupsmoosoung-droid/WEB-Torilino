@@ -10,18 +10,25 @@ echo.
 echo Repositori Target:
 echo https://github.com/kupsmoosoung-droid/WEB-Torilino.git
 echo.
-echo [1/3] Menyiapkan remote origin dan identitas akun...
+
+echo [1/4] Memeriksa pembaruan data dari Panel Admin di Downloads...
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0sinkronkan_data.ps1"
+
+echo.
+echo [2/4] Menyiapkan remote origin dan identitas akun...
 git config user.name "kupsmoosoung-droid"
 git config user.email "kupsmoosoung@gmail.com"
 git remote remove origin 2>nul
 git remote add origin https://github.com/kupsmoosoung-droid/WEB-Torilino.git
 
-echo [2/3] Memeriksa file dan cabang main...
+echo.
+echo [3/4] Memeriksa file dan cabang main...
 git branch -M main
 git add .
-git commit -m "Update Website Resmi Sanggar Seni Torilino Sigi" 2>nul
+git commit -m "Update Konten Website Resmi Sanggar Seni Torilino Sigi" 2>nul
 
-echo [3/3] Mengunggah (Push) file ke GitHub...
+echo.
+echo [4/4] Mengunggah (Push) file ke GitHub...
 echo.
 echo (Jika muncul jendela autentikasi GitHub, klik 'Sign in with your browser')
 echo.
@@ -32,11 +39,11 @@ if %errorlevel% equ 0 (
     echo ==============================================================
     echo [BERHASIL] Proyek Sanggar Seni Torilino sukses di-push ke GitHub!
     echo Alamat Repositori: https://github.com/kupsmoosoung-droid/WEB-Torilino
+    echo Situs online web-torilino.vercel.app otomatis ter-update untuk semua orang!
     echo ==============================================================
 ) else (
     echo ==============================================================
-    echo [PERHATIAN] Gagal mengunggah. Pastikan akun GitHub Anda memiliki
-    echo izin akses ke repositori tersebut dan login telah diotorisasi.
+    echo [PERHATIAN] Gagal mengunggah. Pastikan koneksi internet stabil.
     echo ==============================================================
 )
 echo.
