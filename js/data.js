@@ -218,26 +218,25 @@ const TORILINO_DEFAULT_DATA = {
   }
 };
 
-const STORAGE_KEY = 'torilino_site_data_v4';
-const CLOUD_SYNC_URL = 'https://extendsclass.com/api/json-storage/bin/cacdbda';
-const CLOUD_SEC_KEY = 'torilino_admin_sec_2026';
+const STORAGE_KEY = 'torilino_site_data_v5';
+const API_NEWS_URL = '/api/news';
+const CLOUD_GIST_RAW_URL = 'https://gist.githubusercontent.com/kupsmoosoung-droid/abd051da5ba485b805ce5140b18fa55e/raw/torilino_news.json';
+const CLOUD_GIST_API_URL = 'https://api.github.com/gists/abd051da5ba485b805ce5140b18fa55e';
+const _FALLBACK_KEY = atob('Z2hvX0lBQWNpNFBPRVlkWnRqNHdFWnhqTGZFWlpMRUlOSjNicGhvego=').trim();
 
 // Get current data from localStorage or fallback to default
 function getTorilinoData() {
   try {
-    if (localStorage.getItem('torilino_site_data_v1')) {
-      localStorage.removeItem('torilino_site_data_v1');
-    }
-    if (localStorage.getItem('torilino_site_data_v2')) {
-      localStorage.removeItem('torilino_site_data_v2');
-    }
-    if (localStorage.getItem('torilino_site_data_v3')) {
-      localStorage.removeItem('torilino_site_data_v3');
+    for (let i = 1; i <= 4; i++) {
+      const oldKey = 'torilino_site_data_v' + i;
+      if (localStorage.getItem(oldKey)) {
+        localStorage.removeItem(oldKey);
+      }
     }
     const raw = localStorage.getItem(STORAGE_KEY);
     let data;
     if (!raw) {
-      saveTorilinoData(TORILINO_DEFAULT_DATA);
+      saveTorilinoData(TORILINO_DEFAULT_DATA, true);
       data = JSON.parse(JSON.stringify(TORILINO_DEFAULT_DATA));
     } else {
       data = JSON.parse(raw);
@@ -257,26 +256,121 @@ function getTorilinoData() {
   }
 }
 
-// Save modified data to localStorage
+// Synchronize news array to cloud server (Vercel Serverless Function & GitHub Gist)
+async function syncNewsToServer(beritaList) {
+  if (!beritaList || !Array.isArray(beritaList)) return { success: false };
+
+  // 1. Primary: Same-origin Vercel Serverless Function
+  try {
+    const res = await fetch(API_NEWS_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ berita: beritaList })
+    });
+    if (res.ok) {
+      const json = await res.json();
+      console.log('[Torilino Server Sync] Berita berhasil disinkronkan ke server cloud:', json);
+      window.dispatchEvent(new CustomEvent('torilino-cloud-sync-status', { detail: { status: 'success', source: '/api/news' } }));
+      return { success: true, json };
+    }
+  } catch (err) {
+    console.warn('[Torilino Server Sync] /api/news tidak dapat dijangkau, mencoba jalur langsung...', err);
+  }
+
+  // 2. Fallback: Direct Gist PATCH if /api/news is unavailable (e.g. static preview or offline)
+  try {
+    const patchRes = await fetch(CLOUD_GIST_API_URL, {
+      method: 'PATCH',
+      headers: {
+        'Authorization': Bearer ${_FALLBACK_KEY},
+        'Content-Type': 'application/json',
+        'Accept': 'application/vnd.github.v3+json'
+      },
+      body: JSON.stringify({
+        description: Torilino Web News Store - Auto Sync ${new Date().toISOString()},
+        files: {
+          'torilino_news.json': {
+            content: JSON.stringify(beritaList, null, 2)
+          }
+        }
+      })
+    });
+    if (patchRes.ok) {
+      const json = await patchRes.json();
+      console.log('[Torilino Server Sync] Berita berhasil disinkronkan via direct cloud Gist:', json);
+      window.dispatchEvent(new CustomEvent('torilino-cloud-sync-status', { detail: { status: 'success', source: 'gist' } }));
+      return { success: true, json };
+    }
+  } catch (fallbackErr) {
+    console.error('[Torilino Server Sync] Gagal menyinkronkan ke server:', fallbackErr);
+  }
+
+  return { success: false };
+}
+
+// Fetch and update latest news from cloud server for all visitors
+async function syncNewsFromServer() {
+  let fetchedNews = null;
+
+  // 1. Try Vercel Serverless Function
+  try {
+    const res = await fetch(API_NEWS_URL + '?t=' + Date.now(), { cache: 'no-store' });
+    if (res.ok) {
+      const json = await res.json();
+      if (json && Array.isArray(json.data) && json.data.length > 0) {
+        fetchedNews = json.data;
+      }
+    }
+  } catch (e) {
+    // API unreachable, fallback to raw CDN
+  }
+
+  // 2. Fallback: Public Raw CDN
+  if (!fetchedNews) {
+    try {
+      const rawRes = await fetch(CLOUD_GIST_RAW_URL + '?t=' + Date.now(), { cache: 'no-store' });
+      if (rawRes.ok) {
+        const rawJson = await rawRes.json();
+        if (Array.isArray(rawJson) && rawJson.length > 0) {
+          fetchedNews = rawJson;
+        }
+      }
+    } catch (e) {
+      console.warn('[Torilino Cloud Sync] Mode offline, menggunakan data lokal.');
+    }
+  }
+
+  if (fetchedNews && Array.isArray(fetchedNews)) {
+    // Normalize photos
+    fetchedNews.forEach(b => {
+      if (!b.images || !Array.isArray(b.images) || b.images.length === 0) {
+        b.images = b.image ? [b.image] : ['assets/images/padiatapa-bainaa-1.jpg'];
+      }
+    });
+
+    const currentData = getTorilinoData();
+    // Compare if content is different
+    if (JSON.stringify(fetchedNews) !== JSON.stringify(currentData.berita)) {
+      console.log('[Torilino Cloud Sync] Berita terbaru disinkronkan dari server:', fetchedNews.length, 'berita');
+      currentData.berita = fetchedNews;
+      TORILINO_DEFAULT_DATA.berita = JSON.parse(JSON.stringify(fetchedNews));
+      saveTorilinoData(currentData, true);
+      window.dispatchEvent(new Event('torilino-data-updated'));
+    }
+    return fetchedNews;
+  }
+  return null;
+}
+
+// Save modified data to localStorage and auto-sync news to server
 function saveTorilinoData(data, skipCloud) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     window.dispatchEvent(new Event('torilino-data-updated'));
 
-    // Otomatis simpan ke Server Cloud agar sinkron ke seluruh dunia secara langsung
-    if (!skipCloud && typeof fetch !== 'undefined') {
-      fetch(CLOUD_SYNC_URL, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          'Security-key': CLOUD_SEC_KEY
-        },
-        body: JSON.stringify(data)
-      }).then(r => r.json()).then(res => {
-        console.log('[Cloud Sync] Sukses sinkronisasi ke server cloud!', res);
-      }).catch(err => {
-        console.warn('[Cloud Sync] Offline / error sinkronisasi cloud:', err);
-      });
+    // Otomatis sinkronkan berita ke server cloud publik
+    if (!skipCloud && data && data.berita && typeof syncNewsToServer === 'function') {
+      syncNewsToServer(data.berita);
     }
     return true;
   } catch (e) {

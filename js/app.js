@@ -563,7 +563,13 @@ function buildShareableNewsUrl(item) {
   }
 }
 
-window.openNewsModalById = function(id) {
+window.openNewsModalById = async function(id) {
+  let initialData = getTorilinoData();
+  let existing = initialData.berita?.find(b => b.id === id);
+  if (!existing && typeof syncNewsFromServer === 'function') {
+    showToast('Memeriksa berita dari server cloud...', 'info');
+    await syncNewsFromServer();
+  }
   const data = getTorilinoData();
   const item = data.berita?.find(b => b.id === id);
   if (!item) { showToast('Berita sedang disinkronkan atau tidak ditemukan di perangkat ini.', 'warning'); return; }

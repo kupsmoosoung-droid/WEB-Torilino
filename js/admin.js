@@ -65,6 +65,12 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   const openAdmin = () => {
+    if (typeof syncNewsFromServer === 'function') {
+      syncNewsFromServer().then(() => {
+        const freshData = getTorilinoData();
+        renderAdminBeritaList(freshData?.berita);
+      });
+    }
     loadAllAdminForms();
     adminOverlay.classList.add('active');
     document.body.style.overflow = 'hidden';
@@ -731,17 +737,30 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   // Delete Berita
-  window.deleteBerita = function(id) {
-    if (!confirm('Apakah Anda yakin ingin menghapus berita ini?')) return;
+  // Delete Berita with Cloud Server & PostgreSQL synchronization
+  window.deleteBerita = async function(id) {
+    if (!confirm('Apakah Anda yakin ingin menghapus berita ini secara permanen dari website dan server publik?')) return;
     const data = getTorilinoData();
     data.berita = data.berita.filter(b => b.id !== id);
     saveTorilinoData(data);
     renderAdminBeritaList(data.berita);
-    showToast('Berita berhasil dihapus dari web & server cloud.', 'warning');
+    showToast('Menghapus berita dari server database...', 'info');
+    try {
+      if (typeof syncNewsToServer === 'function') {
+        const res = await syncNewsToServer(data.berita);
+        if (res && res.success) {
+          showToast('Berita berhasil dihapus dari website dan server database.', 'warning');
+        } else {
+          showToast('Berita dihapus di browser lokal. Sedang menyinkronkan ke server.', 'info');
+        }
+      }
+    } catch (e) {
+      showToast('Berita dihapus di browser lokal.', 'info');
+    }
   };
 
-  // Save Berita (Add or Edit)
-  document.getElementById('formBeritaDetail')?.addEventListener('submit', (e) => {
+  // Save Berita (Add or Edit) with Cloud Server & PostgreSQL synchronization
+  document.getElementById('formBeritaDetail')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const editId = document.getElementById('formBeritaEditId').value;
     const data = getTorilinoData();
@@ -773,9 +792,23 @@ document.addEventListener('DOMContentLoaded', () => {
     saveTorilinoData(data);
     renderAdminBeritaList(data.berita);
     document.getElementById('beritaEditModal').classList.remove('active');
-    showToast(`Berita berhasil disimpan dengan ${currentBeritaPhotos.length} foto!`, 'success');
-  });
 
+    showToast('Menyimpan berita ke server database publik...', 'info');
+    try {
+      if (typeof syncNewsToServer === 'function') {
+        const res = await syncNewsToServer(data.berita);
+        if (res && res.success) {
+          showToast(Berhasil! Berita tersimpan di database & langsung tayang untuk semua pengunjung., 'success');
+        } else {
+          showToast(Berita tersimpan secara lokal. Sinkronisasi database sedang berjalan., 'info');
+        }
+      } else {
+        showToast(Berita tersimpan di browser lokal., 'success');
+      }
+    } catch (err) {
+      showToast(Berita tersimpan di browser lokal., 'info');
+    }
+  });
   // 8. MISI & PENGURUS HELPERS
   function renderAdminMisiList(misiList) {
     const container = document.getElementById('adminMisiContainer');
