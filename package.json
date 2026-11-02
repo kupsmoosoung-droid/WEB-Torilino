@@ -3,9 +3,6 @@
   "version": "1.0.0",
   "type": "module",
   "private": true,
-  "scripts": {
-    "build": "echo 'Static HTML build ready'"
-  },
   "dependencies": {
     "@neondatabase/serverless": "^0.10.4",
     "pg": "^8.13.1"
