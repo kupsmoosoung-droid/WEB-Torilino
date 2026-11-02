@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
@@ -54,7 +54,13 @@
             <li><a href="#profil" class="nav-link" id="navLinkProfil">Profil Lembaga</a></li>
             <li><a href="#berita" class="nav-link" id="navLinkBerita">Berita</a></li>
             <li><a href="#kontak" class="nav-link" id="navLinkKontak">Kontak & Alamat</a></li>
-            <li class="mobile-nav-cta-item">
+                        <li class="mobile-nav-admin-item">
+              <a href="#admin" class="nav-link" id="navLinkAdminMobile" onclick="window.handleAdminAccessRequest && window.handleAdminAccessRequest(event); document.getElementById('mobileToggle')?.click();" style="color: var(--color-primary); font-weight: 700; display: flex; align-items: center; gap: 8px;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0-.33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+                <span>⚙️ Panel Admin</span>
+              </a>
+            </li>
+<li class="mobile-nav-cta-item">
               <a href="https://wa.me/6282348835499?text=Halo%20Sanggar%20Seni%20Torilino,%20saya%20tertarik%20dengan%20layanan%20pementasan%20seni." target="_blank" class="mobile-nav-wa-link">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
                 <span>WhatsApp: 0823-4883-5499</span>
@@ -580,60 +586,29 @@
       </div>
 
       <div class="news-grid">
-        <!-- Berita 1 -->
+        <!-- Berita 1: Padiatapa FPIC di Desa Bainaa Barat -->
         <article class="news-card">
           <div class="news-thumb">
-            <img src="assets/images/festival-pementasan.jpg" alt="Pementasan Panggung Akbar Festival Seni Budaya">
-            <span class="news-date-badge">24 Oktober 2026</span>
+            <img src="assets/images/padiatapa-bainaa-1.jpg" alt="Musyawarah Padiatapa/FPIC di Desa Bainaa Barat">
+            <span class="news-date-badge">1 Oktober 2026</span>
+            <span class="news-photo-count-tag">5 Foto</span>
           </div>
           <div class="news-body">
-            <span class="news-category">Pementasan & Prestasi</span>
-            <h3 class="news-title">Sanggar Seni Torilino Memukau Ribuan Penonton di Panggung Festival Budaya Kaili</h3>
+            <span class="news-category">PADIATAPA</span>
+            <h3 class="news-title">Wujudkan Pengelolaan Ruang Berbasis Adat, Sanggar Seni Torilino Gelar Padiatapa/FPIC di Desa Bainaa Barat</h3>
             <p class="news-summary">
-              Koreografi kolosal dengan tabuhan serentak genta Kakula dan obor api membakar antusiasme penonton pada perhelatan akbar Sulawesi Tengah di arena terbuka.
+              Parigi Moutong, Sulawesi Tengah – Sanggar Seni Torilino bersama masyarakat adat Suku Lauje menggelar musyawarah Padiatapa/Free, Prior, and Informed Consent (FPIC) di Desa Bainaa Barat, Kecamatan Tinombo, Kabupaten Parigi Moutong, pada 29 September 2026. Kegiatan ini menjadi langkah awal pelaksanaan Program Etnoekologi Kelola Ruang Masyarakat Adat Suku Lauje untuk Kelestarian Lingkungan dan Mitigasi Perubahan Iklim yang didukung oleh Dana Indonesiana.
             </p>
-            <button class="news-read-more-btn" onclick="openNewsModal('news1')" id="btnReadNews1">
-              <span>Baca Selengkapnya</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
-            </button>
-          </div>
-        </article>
-
-        <!-- Berita 2 -->
-        <article class="news-card">
-          <div class="news-thumb">
-            <img src="assets/images/workshop-budaya.jpg" alt="Workshop Budaya bagi Remaja di Tinggede">
-            <span class="news-date-badge">15 Oktober 2026</span>
-          </div>
-          <div class="news-body">
-            <span class="news-category">Edukasi Budaya</span>
-            <h3 class="news-title">Workshop Pewarisan Musik Kakula & Tari bagi Generasi Muda Desa Tinggede Sigi</h3>
-            <p class="news-summary">
-              Puluhan tunas muda bersemangat mempelajari ketukan dasar instrumen Kakula dan tata cara gerak tari penyambutan tamu khas Sigi.
-            </p>
-            <button class="news-read-more-btn" onclick="openNewsModal('news2')" id="btnReadNews2">
-              <span>Baca Selengkapnya</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
-            </button>
-          </div>
-        </article>
-
-        <!-- Berita 3 -->
-        <article class="news-card">
-          <div class="news-thumb">
-            <img src="assets/images/musik-kakula.jpg" alt="Eksplorasi Musik Kolaborasi Sanggar Torilino">
-            <span class="news-date-badge">02 Oktober 2026</span>
-          </div>
-          <div class="news-body">
-            <span class="news-category">Kolaborasi Karya</span>
-            <h3 class="news-title">Harmonisasi Dawai & Lalove: Eksplorasi Seni Etnik Torilino Menggetarkan Sigi</h3>
-            <p class="news-summary">
-              Eksplorasi musikal yang mempertemukan melodi sakral Lalove dengan tempo modern, mempertegas kedalaman identitas tradisi Sulawesi Tengah.
-            </p>
-            <button class="news-read-more-btn" onclick="openNewsModal('news3')" id="btnReadNews3">
-              <span>Baca Selengkapnya</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
-            </button>
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--color-border); gap: 8px;">
+              <button class="news-read-more-btn" onclick="openNewsModalById('padiatapa-bainaa-2026')">
+                <span>Baca Selengkapnya</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </button>
+              <button type="button" class="btn-quick-share-link" onclick="copyNewsDirectLink('padiatapa-bainaa-2026', event)" title="Salin Tautan Berita Ini">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span>Salin Link</span>
+              </button>
+            </div>
           </div>
         </article>
       </div>
@@ -861,6 +836,7 @@
       <div class="footer-bottom-bar">
         <p>&copy; 2026 <strong>Sanggar Seni Torilino</strong>. Hak Cipta Dilindungi Undang-Undang. Seni & Budaya Sulawesi Tengah.</p>
         <p>Desa Tinggede, Kec. Marawola, Kab. Sigi, Prov. Sulawesi Tengah &bull; Kontak: 0823-4883-5499</p>
+        <p><a href="#admin" onclick="window.handleAdminAccessRequest && window.handleAdminAccessRequest(event)" style="color: var(--color-primary-light); text-decoration: underline; font-weight: 600;">Akses Panel Administrasi (Admin)</a></p>
       </div>
     </div>
   </footer>
@@ -1618,8 +1594,8 @@
   </div>
 
   <!-- JavaScript Libraries -->
-  <script src="js/data.js?v=4.0"></script>
-  <script src="js/app.js?v=4.0"></script>
-  <script src="js/admin.js?v=4.0"></script>
+  <script src="js/data.js?v=5.5"></script>
+  <script src="js/app.js?v=5.5"></script>
+  <script src="js/admin.js?v=5.5"></script>
 </body>
 </html>

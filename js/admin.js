@@ -1,4 +1,4 @@
-/**
+﻿/**
  * SANGGAR SENI TORILINO - ADMIN PANEL CONTROLLER
  * Full administrative suite to edit and manage:
  * - Logo & Identity
@@ -119,7 +119,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const u = loginUsername?.value?.trim() || '';
     const p = loginPassword?.value || '';
 
-    if (u === VALID_USER && p === VALID_PASS) {
+    if (u.toLowerCase() === VALID_USER.toLowerCase() && p === VALID_PASS) {
       sessionStorage.setItem(AUTH_KEY, 'true');
       hideLoginModal();
       openAdmin();
@@ -174,48 +174,59 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // 3. Populate Admin Forms from Current Store
+  const setVal = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.value = (val !== undefined && val !== null) ? val : '';
+  };
+
   function loadAllAdminForms() {
-    const data = getTorilinoData();
+    const data = getTorilinoData() || {};
 
     // Tab 1: Logo & Identitas
-    document.getElementById('admBrandName').value = data.identity.brandName || '';
-    document.getElementById('admBrandSubtitle').value = data.identity.brandSubtitle || '';
-    document.getElementById('admLogoUrl').value = data.identity.logoUrl || '';
-    document.getElementById('admHeroTitle').value = data.identity.heroTitle || '';
-    document.getElementById('admHeroSubtitle').value = data.identity.heroSubtitle || '';
-    document.getElementById('admStatPementasan').value = data.identity.stats?.pementasan || '';
-    document.getElementById('admStatKarya').value = data.identity.stats?.karyaCipta || '';
-    document.getElementById('admStatGenerasi').value = data.identity.stats?.generasiMuda || '';
-    updateLogoPreview(data.identity.logoUrl);
+    setVal('admBrandName', data.identity?.brandName);
+    setVal('admBrandSubtitle', data.identity?.brandSubtitle);
+    setVal('admLogoUrl', data.identity?.logoUrl);
+    setVal('admHeroTitle', data.identity?.heroTitle);
+    setVal('admHeroSubtitle', data.identity?.heroSubtitle);
+    setVal('admStatPementasan', data.identity?.stats?.pementasan);
+    setVal('admStatKarya', data.identity?.stats?.karyaCipta);
+    setVal('admStatGenerasi', data.identity?.stats?.generasiMuda);
+    updateLogoPreview(data.identity?.logoUrl);
 
     // Tab 2: Tentang Kami
-    document.getElementById('admTentangTag').value = data.tentang.tag || '';
-    document.getElementById('admTentangTitle').value = data.tentang.title || '';
-    document.getElementById('admTentangSubtitle').value = data.tentang.subtitle || '';
-    document.getElementById('admFalsafahTitle').value = data.tentang.falsafahTitle || '';
-    document.getElementById('admFalsafahDesc').value = data.tentang.falsafahDesc || '';
-    document.getElementById('admTentangText1').value = data.tentang.mainText1 || '';
-    document.getElementById('admTentangText2').value = data.tentang.mainText2 || '';
-    document.getElementById('admTentangText3').value = data.tentang.mainText3 || '';
+    if (data.tentang) {
+      setVal('admTentangTag', data.tentang.tag);
+      setVal('admTentangTitle', data.tentang.title);
+      setVal('admTentangSubtitle', data.tentang.subtitle);
+      setVal('admFalsafahTitle', data.tentang.falsafahTitle);
+      setVal('admFalsafahDesc', data.tentang.falsafahDesc);
+      setVal('admTentangText1', data.tentang.mainText1);
+      setVal('admTentangText2', data.tentang.mainText2);
+      setVal('admTentangText3', data.tentang.mainText3);
+    }
 
     // Tab 3: Karya Kami (Render list)
-    renderAdminKaryaList(data.karya);
+    if (Array.isArray(data.karya)) renderAdminKaryaList(data.karya);
 
     // Tab 4: Berita (Render list)
-    renderAdminBeritaList(data.berita);
+    if (Array.isArray(data.berita)) renderAdminBeritaList(data.berita);
 
     // Tab 5: Profil Lembaga
-    document.getElementById('admProfilVisi').value = data.profil.visi || '';
-    renderAdminMisiList(data.profil.misi);
-    renderAdminPengurusList(data.profil.pengurus);
-    renderAdminLegalitasList(data.profil.legalitas);
-    renderAdminProgramList(data.profil.programKerja || (typeof TORILINO_DEFAULT_DATA !== 'undefined' ? TORILINO_DEFAULT_DATA.profil.programKerja : []));
+    if (data.profil) {
+      setVal('admProfilVisi', data.profil.visi);
+      if (Array.isArray(data.profil.misi)) renderAdminMisiList(data.profil.misi);
+      if (Array.isArray(data.profil.pengurus)) renderAdminPengurusList(data.profil.pengurus);
+      if (Array.isArray(data.profil.legalitas)) renderAdminLegalitasList(data.profil.legalitas);
+      renderAdminProgramList(data.profil.programKerja || (typeof TORILINO_DEFAULT_DATA !== 'undefined' ? TORILINO_DEFAULT_DATA.profil.programKerja : []));
+    }
 
     // Tab 6: Alamat & Kontak
-    document.getElementById('admAlamatLengkap').value = data.kontak.alamat || '';
-    document.getElementById('admNomorTelepon').value = data.kontak.telepon || '';
-    document.getElementById('admJamLayanan').value = data.kontak.jamLayanan || '';
-    document.getElementById('admJadwalLatihan').value = data.kontak.jadwalLatihan || '';
+    if (data.kontak) {
+      setVal('admAlamatLengkap', data.kontak.alamat);
+      setVal('admNomorTelepon', data.kontak.telepon);
+      setVal('admJamLayanan', data.kontak.jamLayanan);
+      setVal('admJadwalLatihan', data.kontak.jadwalLatihan);
+    }
   }
 
   // 4. File Upload & Image Preview Helpers
@@ -798,15 +809,15 @@ document.addEventListener('DOMContentLoaded', () => {
       if (typeof syncNewsToServer === 'function') {
         const res = await syncNewsToServer(data.berita);
         if (res && res.success) {
-          showToast(Berhasil! Berita tersimpan di database & langsung tayang untuk semua pengunjung., 'success');
+          showToast('Berhasil! Berita tersimpan di database & langsung tayang untuk semua pengunjung.', 'success');
         } else {
-          showToast(Berita tersimpan secara lokal. Sinkronisasi database sedang berjalan., 'info');
+          showToast('Berita tersimpan secara lokal. Sinkronisasi database sedang berjalan.', 'info');
         }
       } else {
-        showToast(Berita tersimpan di browser lokal., 'success');
+        showToast('Berita tersimpan di browser lokal.', 'success');
       }
     } catch (err) {
-      showToast(Berita tersimpan di browser lokal., 'info');
+      showToast('Berita tersimpan di browser lokal.', 'info');
     }
   });
   // 8. MISI & PENGURUS HELPERS
@@ -1132,6 +1143,27 @@ function resetTorilinoData() {
     };
     reader.readAsText(file);
   });
+
+  // Handle direct URL hash access (#admin, #login, ?admin)
+  function handleAdminUrlRouting() {
+    const hash = (window.location.hash || '').toLowerCase();
+    const search = (window.location.search || '').toLowerCase();
+    if (hash === '#admin' || hash === '#login' || hash === '#dashboard' || search.includes('admin=true') || search.includes('login=true')) {
+      setTimeout(() => {
+        if (typeof window.handleAdminAccessRequest === 'function') {
+          window.handleAdminAccessRequest();
+        }
+      }, 250);
+    }
+  }
+  window.addEventListener('hashchange', handleAdminUrlRouting);
+  handleAdminUrlRouting();
+
+  window.openAdminModal = function() {
+    if (typeof window.handleAdminAccessRequest === 'function') {
+      window.handleAdminAccessRequest();
+    }
+  };
 
   // Factory Reset
   document.getElementById('btnFactoryReset')?.addEventListener('click', () => {

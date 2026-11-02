@@ -1,4 +1,4 @@
-/**
+﻿/**
  * SANGGAR SENI TORILINO - DATA MANAGEMENT STORE
  * Handles default data state, localStorage persistence, and CRUD sync
  */
@@ -127,23 +127,6 @@ const TORILINO_DEFAULT_DATA = {
   ],
   berita: [
     {
-      id: "fgd-bainaa-2026",
-      title: "Gali Pengetahuan Lokal Suku Lauje, Sanggar Seni Torilino Dokumentasikan Ruang Kelola Adat di Baina'a Barat",
-      category: "Penggalian Data",
-      date: "8 Oktober 2026",
-      author: "Humas Sanggar Torilino",
-      image: "assets/images/fgd-bainaa-1.jpg",
-      images: [
-        "assets/images/fgd-bainaa-1.jpg",
-        "assets/images/fgd-bainaa-2.jpg",
-        "assets/images/fgd-bainaa-3.jpg",
-        "assets/images/fgd-bainaa-4.jpg",
-        "assets/images/fgd-bainaa-5.jpg"
-      ],
-      summary: "PARIGI MOUTONG — Sanggar Seni Torilino melaksanakan penggalian data ruang kelola masyarakat adat Suku Lauje di Desa Baina’a Barat, Kecamatan Tinombo, Kabupaten Parigi Moutong, Sulawesi Tengah. Kegiatan yang menjadi bagian dari Program Etnoekologi Kelola Ruang Masyarakat Adat Suku Lauje untuk Kelestarian Lingkungan dan Mitigasi Perubahan Iklim ini berlangsung dalam rangkaian 3–7 Oktober 2026, dengan pelaksanaan FGD utama pada 6 Oktober 2026.",
-      content: "PARIGI MOUTONG — Sanggar Seni Torilino melaksanakan penggalian data ruang kelola masyarakat adat Suku Lauje di Desa Baina’a Barat, Kecamatan Tinombo, Kabupaten Parigi Moutong, Sulawesi Tengah. Kegiatan yang menjadi bagian dari Program Etnoekologi Kelola Ruang Masyarakat Adat Suku Lauje untuk Kelestarian Lingkungan dan Mitigasi Perubahan Iklim ini berlangsung dalam rangkaian 3–7 Oktober 2026, dengan pelaksanaan FGD utama pada 6 Oktober 2026.\n\nKegiatan difasilitasi oleh Risnaati bersama empat fasilitator dari Sanggar Seni Torilino dan didukung Dana Indonesiana. Sebanyak 19 orang terlibat, terdiri dari perwakilan lembaga adat, kelompok perempuan, kaum muda, pemerintah desa, BPD, serta tim fasilitator. Dari jumlah tersebut, 10 orang perempuan dan 9 orang laki-laki.\n\nPenggalian data dilakukan melalui diskusi kelompok terarah (FGD), wawancara mendalam, dan pemetaan partisipatif. Pendekatan ini menempatkan masyarakat sebagai subjek utama yang memiliki otoritas atas pengetahuan wilayahnya sendiri, bukan sekadar objek penelitian. Masyarakat diajak merekam toponimi, batas wilayah adat, aturan tradisional, serta praktik perkebunan yang selama ini menjadi pedoman hidup Suku Lauje.\n\nHasil FGD mengungkap sejumlah istilah lokal dalam sistem kelola ruang, seperti Punsung (puncak gunung), Vuntuan (urat gunung), Doat (hutan rimba), Abo (kebun yang rumputnya sudah menjadi semak), Ulat (kebun dengan semak tinggi dan pepohonan besar), dan Wuyul (gunung). Masyarakat juga mendata toponimi jalur atau Nges, di antaranya Ogojinapi yang berarti air tiupan atau jampi, Polu Sinai Madaruma yang terkait kisah seseorang dari Sidoan yang hilang, Pongi Pisang, Pongunjonang, dan sejumlah nama lain yang memiliki makna sejarah serta budaya.\n\nSelain jalur, tim mendokumentasikan toponimi wilayah pegunungan, seperti Punsung Tagali, Vuntuan Lelang, Vuntuan Boyaba, Punsung Silopung, Punsung Tabilil, Vuntuan Lemo, dan Vuntuan Naanta. Masyarakat juga mengidentifikasi wilayah keramat yang tidak boleh dialihfungsikan, yaitu Polu Tambaga, Polu Sinai Madaruma, dan seluruh area Doat.\n\nTemuan penting lainnya adalah sistem Gane, yakni izin adat untuk membuka lahan, terutama di area Doat. Izin tidak diberikan sembarangan, melainkan melalui permintaan kepada pemilik hutan atau leluhur. Jawaban atas izin diterima melalui mimpi atau peristiwa alam. Jika saat meminta izin turun hujan lebat atau terdengar suara guntur, hal itu menjadi pertanda bahwa lahan tersebut tidak diizinkan untuk dibuka. Pembukaan lahan Doat juga hanya boleh dipimpin oleh lembaga adat.\n\nDari sisi kearifan lokal, praktik Abo dan Ulat merupakan bentuk pemupukan alami. Masyarakat sengaja membiarkan lahan bekas penanaman jagung atau tanaman jangka pendek ditumbuhi rumput liar hingga menjadi semak dan pepohonan besar. Tujuannya menyuburkan tanah secara alami tanpa bahan kimia. Sementara itu, Doat berfungsi menjaga siklus air yang mengalir ke desa dan keseimbangan alam. Penetapan wilayah keramat seperti Polu Tambaga dan Polu Sinai Madaruma juga menjadi benteng ekologis berbasis kepercayaan yang efektif mencegah alih fungsi lahan.\n\nData yang dihimpun akan ditindaklanjuti melalui digitalisasi dan pemetaan untuk draf Peta Partisipatif Desa Baina’a Barat, penyusunan naskah Buku Etnoekologi Suku Lauje, serta integrasi aturan adat ke dalam draf Peraturan Desa tentang Pengelolaan Ruang Adat. Tim juga akan melakukan validasi lapangan atau ground check bersama masyarakat untuk memastikan titik koordinat wilayah keramat, jalur Nges, dan area Doat sesuai kondisi riil.\n\nPartisipasi aktif lembaga adat, perempuan, kaum muda, dan pemerintah desa dinilai menunjukkan tingginya kesadaran kolektif untuk menjaga warisan leluhur. Temuan mengenai sistem Abo, Ulat, perlindungan Doat, dan mekanisme Gane membuktikan bahwa masyarakat Suku Lauje telah lama mempraktikkan konservasi lingkungan dan mitigasi perubahan iklim dengan cara mereka sendiri. Data ini menjadi fondasi kuat untuk merumuskan kebijakan dan produk program yang berpihak pada masyarakat adat serta kelestarian alam."
-    },
-    {
       id: "padiatapa-bainaa-2026",
       title: "Wujudkan Pengelolaan Ruang Berbasis Adat, Sanggar Seni Torilino Gelar Padiatapa/FPIC di Desa Bainaa Barat",
       category: "PADIATAPA",
@@ -218,7 +201,7 @@ const TORILINO_DEFAULT_DATA = {
   }
 };
 
-const STORAGE_KEY = 'torilino_site_data_v5';
+const STORAGE_KEY = 'torilino_site_data_v6';
 const NEON_PG_ENDPOINT = 'https://ep-rough-firefly-b75gxid1-pooler.c-13.us-east-1.aws.neon.tech/sql';
 const NEON_PG_CONN = atob('cG9zdGdyZXNxbDovL25lb25kYl9vd25lcjpucGdfdjRTbm1FRlhqYXk1QGVwLXJvdWdoLWZpcmVmbHktYjc1Z3hpZDEtcG9vbGVyLmMtMTMudXMtZWFzdC0xLmF3cy5uZW9uLnRlY2gvbmVvbmRiP3NzbG1vZGU9cmVxdWlyZQ==');
 const CLOUD_GIST_RAW_URL = 'https://gist.githubusercontent.com/kupsmoosoung-droid/abd051da5ba485b805ce5140b18fa55e/raw/torilino_news.json';
@@ -245,7 +228,7 @@ async function queryPostgres(sql, params = []) {
 // Get current data from localStorage or fallback to default
 function getTorilinoData() {
   try {
-    for (let i = 1; i <= 4; i++) {
+    for (let i = 1; i <= 5; i++) {
       const oldKey = 'torilino_site_data_v' + i;
       if (localStorage.getItem(oldKey)) {
         localStorage.removeItem(oldKey);
@@ -280,7 +263,22 @@ async function syncNewsToServer(beritaList) {
 
   let pgSuccess = false;
 
-  // 1. Primary: Save directly to PostgreSQL Neon database
+  // 1. Primary: Serverless API /api/news (on Vercel production)
+ try {
+ const apiRes = await fetch('/api/news', {
+ method: 'POST',
+ headers: { 'Content-Type': 'application/json' },
+ body: JSON.stringify(beritaList)
+ });
+ if (apiRes.ok) {
+ pgSuccess = true;
+ console.log('[Torilino Serverless API] Berita berhasil disinkronkan ke /api/news.');
+ }
+ } catch (apiErr) {
+ console.warn('[Torilino Serverless API] /api/news offline, melanjutkan ke direct SQL:', apiErr);
+ }
+
+ // 2. Direct Save to PostgreSQL Neon database
   try {
     const currentIds = beritaList.map(n => n.id);
 
@@ -356,7 +354,19 @@ async function syncNewsToServer(beritaList) {
 async function syncNewsFromServer() {
   let fetchedNews = null;
 
-  // 1. Primary: Fetch from PostgreSQL Neon
+  // 1. Primary: Serverless API /api/news (Vercel production)
+ try {
+ const apiRes = await fetch('/api/news?t=' + Date.now(), { cache: 'no-store' });
+ if (apiRes.ok) {
+ const apiJson = await apiRes.json();
+ if (apiJson && apiJson.success && Array.isArray(apiJson.data) && apiJson.data.length > 0) {
+ fetchedNews = apiJson.data;
+ console.log('[Torilino Serverless API] Berhasil memuat ' + fetchedNews.length + ' berita dari /api/news.');
+ }
+ }
+ } catch (apiErr) {}
+
+ // 2. Direct Query to PostgreSQL Neon
   try {
     const pgRes = await queryPostgres(
       'SELECT id, title, category, date, author, summary, content, image, images FROM berita ORDER BY created_at DESC;'

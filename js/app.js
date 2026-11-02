@@ -1,4 +1,4 @@
-/**
+﻿/**
  * SANGGAR SENI TORILINO - OFFICIAL WEBSITE JAVASCRIPT
  * Dynamic rendering from central data store (data.js), live updates, modals, audio, and navigation
  */
@@ -12,27 +12,20 @@ document.addEventListener('DOMContentLoaded', () => {
     renderPublicWebsite();
   });
 
-  // Background Cloud Sync: Auto-fetches newest news from server so any visitor gets real-time updates
-  async function syncFromCloudServer() {
+  // Background Server Sync: Auto-fetches newest news from PostgreSQL database so all visitors see real-time updates
+  async function syncLatestNewsFromServer() {
     try {
-      if (typeof CLOUD_SYNC_URL === 'undefined') return;
-      const res = await fetch(CLOUD_SYNC_URL + '?t=' + Date.now(), { cache: 'no-store' });
-      if (res.ok) {
-        const cloudData = await res.json();
-        if (cloudData && cloudData.berita && Array.isArray(cloudData.berita)) {
-          const currentData = getTorilinoData();
-          if (JSON.stringify(cloudData.berita) !== JSON.stringify(currentData.berita)) {
-            currentData.berita = cloudData.berita;
-            saveTorilinoData(currentData, true);
-            renderPublicWebsite();
-          }
+      if (typeof syncNewsFromServer === 'function') {
+        const freshNews = await syncNewsFromServer();
+        if (freshNews && Array.isArray(freshNews)) {
+          renderPublicWebsite();
         }
       }
     } catch (e) {
-      // Offline fallback
+      console.warn('[Torilino Sync] Offline fallback:', e);
     }
   }
-  syncFromCloudServer();
+  syncLatestNewsFromServer();
 
   // 1. Mobile Menu Toggle & Backdrop Overlay
   const mobileToggle = document.getElementById('mobileToggle');
@@ -536,30 +529,10 @@ function buildShareableNewsUrl(item) {
     const base = window.location.origin + window.location.pathname;
     const url = new URL(base);
     url.searchParams.set('berita', item.id);
-
-    const isDefault = (typeof TORILINO_DEFAULT_DATA !== 'undefined' && TORILINO_DEFAULT_DATA.berita) ?
-      TORILINO_DEFAULT_DATA.berita.some(b => b.id === item.id) :
-      (item.id === 'padiatapa-bainaa-2026');
-
-    if (!isDefault) {
-      let cleanImg = (item.image && !item.image.startsWith('data:')) ? item.image : (item.images?.find(im => im && !im.startsWith('data:')) || 'assets/images/padiatapa-bainaa-1.jpg');
-      const payload = {
-        i: item.id,
-        t: item.title,
-        c: item.category,
-        d: item.date,
-        a: item.author,
-        s: item.summary,
-        b: item.content,
-        img: cleanImg
-      };
-      const jsonStr = JSON.stringify(payload);
-      const b64 = btoa(unescape(encodeURIComponent(jsonStr)));
-      url.searchParams.set('bdata', b64);
-    }
+    url.hash = 'berita';
     return url.toString();
   } catch (e) {
-    return window.location.origin + window.location.pathname + '?berita=' + encodeURIComponent(item.id);
+    return window.location.origin + window.location.pathname + '?berita=' + encodeURIComponent(item.id) + '#berita';
   }
 }
 
