@@ -1027,23 +1027,38 @@ document.addEventListener('DOMContentLoaded', () => {
     showToast('Program kerja unggulan berhasil disimpan!', 'success');
   };
 
-  // 9. BACKUP & RESTORE / FACTORY RESET / DIRECT CLOUD SYNC
-  // Manual Cloud Sync Trigger (Zero manual file downloads)
-  document.getElementById('btnPublishLive')?.addEventListener('click', async () => {
-    showToast('Menyinkronkan data terbaru ke server database...', 'info');
-    const data = getTorilinoData();
-    if (typeof syncNewsToServer === 'function' && data && data.berita) {
-      const res = await syncNewsToServer(data.berita);
-      if (res && res.success) {
-        showToast('Berhasil! Data tersimpan di database & langsung tayang untuk semua pengunjung.', 'success');
+    // 9. BACKUP & RESTORE / FACTORY RESET / DIRECT CLOUD SYNC
+  // Direct Cloud Publishing Trigger (Zero manual file downloads)
+  const btnPublishLive = document.getElementById('btnPublishLive');
+  btnPublishLive?.addEventListener('click', async () => {
+    const originalContent = btnPublishLive.innerHTML;
+    btnPublishLive.disabled = true;
+    btnPublishLive.style.opacity = '0.75';
+    btnPublishLive.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="animation: spin 1s linear infinite;"><line x1="12" y1="2" x2="12" y2="6"></line><line x1="12" y1="18" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="6" y2="12"></line><line x1="18" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line></svg> <span>Sedang Mempublikasikan...</span>';
+
+    showToast('Menyinkronkan seluruh data berita ke server database Neon PostgreSQL...', 'info');
+
+    try {
+      const data = getTorilinoData();
+      if (typeof syncNewsToServer === 'function' && data && Array.isArray(data.berita)) {
+        const res = await syncNewsToServer(data.berita);
+        if (res && res.success) {
+          showToast('Berhasil! Seluruh data telah dipublikasikan ke server cloud & langsung tayang untuk semua pengunjung.', 'success');
+        } else {
+          showToast('Data tersimpan secara lokal. Sinkronisasi database cloud sedang diproses.', 'info');
+        }
       } else {
-        showToast('Data tersimpan secara lokal. Sinkronisasi database sedang berjalan.', 'info');
+        showToast('Seluruh data aktif tersimpan di sistem.', 'success');
       }
-    } else {
-      showToast('Seluruh data aktif tersimpan di sistem.', 'success');
+    } catch (err) {
+      console.error('Cloud publication error:', err);
+      showToast('Gagal terhubung ke server database. Periksa koneksi internet Anda.', 'error');
+    } finally {
+      btnPublishLive.disabled = false;
+      btnPublishLive.style.opacity = '1';
+      btnPublishLive.innerHTML = originalContent;
     }
   });
-
   // Export JSON
   document.getElementById('btnExportJson')?.addEventListener('click', () => {
     const data = getTorilinoData();
