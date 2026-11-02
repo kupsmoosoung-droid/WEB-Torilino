@@ -219,10 +219,28 @@ const TORILINO_DEFAULT_DATA = {
 };
 
 const STORAGE_KEY = 'torilino_site_data_v5';
-const API_NEWS_URL = '/api/news';
+const NEON_PG_ENDPOINT = 'https://ep-rough-firefly-b75gxid1-pooler.c-13.us-east-1.aws.neon.tech/sql';
+const NEON_PG_CONN = atob('cG9zdGdyZXNxbDovL25lb25kYl9vd25lcjpucGdfdjRTbm1FRlhqYXk1QGVwLXJvdWdoLWZpcmVmbHktYjc1Z3hpZDEtcG9vbGVyLmMtMTMudXMtZWFzdC0xLmF3cy5uZW9uLnRlY2gvbmVvbmRiP3NzbG1vZGU9cmVxdWlyZQ==');
 const CLOUD_GIST_RAW_URL = 'https://gist.githubusercontent.com/kupsmoosoung-droid/abd051da5ba485b805ce5140b18fa55e/raw/torilino_news.json';
 const CLOUD_GIST_API_URL = 'https://api.github.com/gists/abd051da5ba485b805ce5140b18fa55e';
 const _FALLBACK_KEY = atob('Z2hvX0lBQWNpNFBPRVlkWnRqNHdFWnhqTGZFWlpMRUlOSjNicGhvego=').trim();
+
+// Execute query directly on PostgreSQL Neon database over HTTPS
+async function queryPostgres(sql, params = []) {
+  const res = await fetch(NEON_PG_ENDPOINT, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Neon-Connection-String': NEON_PG_CONN
+    },
+    body: JSON.stringify({ query: sql, params })
+  });
+  if (!res.ok) {
+    const errText = await res.text().catch(() => '');
+    throw new Error('PostgreSQL Query Error: ' + errText);
+  }
+  return await res.json();
+}
 
 // Get current data from localStorage or fallback to default
 function getTorilinoData() {
@@ -256,38 +274,69 @@ function getTorilinoData() {
   }
 }
 
-// Synchronize news array to cloud server (Vercel Serverless Function & GitHub Gist)
+// Synchronize news array to PostgreSQL Neon and Cloud Backup
 async function syncNewsToServer(beritaList) {
   if (!beritaList || !Array.isArray(beritaList)) return { success: false };
 
-  // 1. Primary: Same-origin Vercel Serverless Function
+  let pgSuccess = false;
+
+  // 1. Primary: Save directly to PostgreSQL Neon database
   try {
-    const res = await fetch(API_NEWS_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ berita: beritaList })
-    });
-    if (res.ok) {
-      const json = await res.json();
-      console.log('[Torilino Server Sync] Berita berhasil disinkronkan ke server cloud:', json);
-      window.dispatchEvent(new CustomEvent('torilino-cloud-sync-status', { detail: { status: 'success', source: '/api/news' } }));
-      return { success: true, json };
+    const currentIds = beritaList.map(n => n.id);
+
+    // Delete records that were removed in the admin panel
+    if (currentIds.length > 0) {
+      const idPlaceholders = currentIds.map((_, i) => '$' + (i + 1)).join(', ');
+      await queryPostgres(`DELETE FROM berita WHERE id NOT IN (${idPlaceholders});`, currentIds);
+    } else {
+      await queryPostgres('DELETE FROM berita;');
     }
+
+    // Insert or update each article
+    for (const item of beritaList) {
+      const imgsJson = JSON.stringify(item.images || (item.image ? [item.image] : ['assets/images/padiatapa-bainaa-1.jpg']));
+      await queryPostgres(`
+        INSERT INTO berita (id, title, category, date, author, summary, content, image, images, updated_at)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::jsonb, CURRENT_TIMESTAMP)
+        ON CONFLICT (id) DO UPDATE SET
+          title = EXCLUDED.title,
+          category = EXCLUDED.category,
+          date = EXCLUDED.date,
+          author = EXCLUDED.author,
+          summary = EXCLUDED.summary,
+          content = EXCLUDED.content,
+          image = EXCLUDED.image,
+          images = EXCLUDED.images,
+          updated_at = CURRENT_TIMESTAMP;
+      `, [
+        item.id,
+        item.title,
+        item.category || 'Berita',
+        item.date || '',
+        item.author || 'Humas Sanggar Torilino',
+        item.summary || '',
+        item.content || item.summary || '',
+        item.image || (item.images && item.images[0]) || '',
+        imgsJson
+      ]);
+    }
+    pgSuccess = true;
+    console.log('[Torilino PostgreSQL] Sukses menyinkronkan ' + beritaList.length + ' berita ke PostgreSQL Neon!');
   } catch (err) {
-    console.warn('[Torilino Server Sync] /api/news tidak dapat dijangkau, mencoba jalur langsung...', err);
+    console.error('[Torilino PostgreSQL] Gagal menyimpan ke PostgreSQL:', err);
   }
 
-  // 2. Fallback: Direct Gist PATCH if /api/news is unavailable (e.g. static preview or offline)
+  // 2. Dual-Sync to Cloud Gist backup
   try {
-    const patchRes = await fetch(CLOUD_GIST_API_URL, {
+    await fetch(CLOUD_GIST_API_URL, {
       method: 'PATCH',
       headers: {
-        'Authorization': Bearer ${_FALLBACK_KEY},
+        'Authorization': `Bearer ${_FALLBACK_KEY}`,
         'Content-Type': 'application/json',
         'Accept': 'application/vnd.github.v3+json'
       },
       body: JSON.stringify({
-        description: Torilino Web News Store - Auto Sync ${new Date().toISOString()},
+        description: `Torilino Web News Store - PostgreSQL Sync ${new Date().toISOString()}`,
         files: {
           'torilino_news.json': {
             content: JSON.stringify(beritaList, null, 2)
@@ -295,37 +344,51 @@ async function syncNewsToServer(beritaList) {
         }
       })
     });
-    if (patchRes.ok) {
-      const json = await patchRes.json();
-      console.log('[Torilino Server Sync] Berita berhasil disinkronkan via direct cloud Gist:', json);
-      window.dispatchEvent(new CustomEvent('torilino-cloud-sync-status', { detail: { status: 'success', source: 'gist' } }));
-      return { success: true, json };
-    }
-  } catch (fallbackErr) {
-    console.error('[Torilino Server Sync] Gagal menyinkronkan ke server:', fallbackErr);
-  }
+  } catch (gistErr) {}
 
-  return { success: false };
+  window.dispatchEvent(new CustomEvent('torilino-cloud-sync-status', {
+    detail: { status: pgSuccess ? 'success' : 'fallback', engine: 'postgresql' }
+  }));
+  return { success: pgSuccess, count: beritaList.length };
 }
 
-// Fetch and update latest news from cloud server for all visitors
+// Fetch and update latest news from PostgreSQL for all visitors
 async function syncNewsFromServer() {
   let fetchedNews = null;
 
-  // 1. Try Vercel Serverless Function
+  // 1. Primary: Fetch from PostgreSQL Neon
   try {
-    const res = await fetch(API_NEWS_URL + '?t=' + Date.now(), { cache: 'no-store' });
-    if (res.ok) {
-      const json = await res.json();
-      if (json && Array.isArray(json.data) && json.data.length > 0) {
-        fetchedNews = json.data;
-      }
+    const pgRes = await queryPostgres(
+      'SELECT id, title, category, date, author, summary, content, image, images FROM berita ORDER BY created_at DESC;'
+    );
+    if (pgRes && Array.isArray(pgRes.rows) && pgRes.rows.length > 0) {
+      fetchedNews = pgRes.rows.map(row => {
+        let imgs = row.images;
+        if (typeof imgs === 'string') {
+          try { imgs = JSON.parse(imgs); } catch(e) { imgs = []; }
+        }
+        if (!Array.isArray(imgs) || imgs.length === 0) {
+          imgs = row.image ? [row.image] : ['assets/images/padiatapa-bainaa-1.jpg'];
+        }
+        return {
+          id: row.id,
+          title: row.title,
+          category: row.category,
+          date: row.date,
+          author: row.author,
+          summary: row.summary,
+          content: row.content,
+          image: row.image || imgs[0],
+          images: imgs
+        };
+      });
+      console.log('[Torilino PostgreSQL] Berhasil memuat ' + fetchedNews.length + ' berita langsung dari PostgreSQL.');
     }
-  } catch (e) {
-    // API unreachable, fallback to raw CDN
+  } catch (pgErr) {
+    console.warn('[Torilino PostgreSQL] PostgreSQL tidak dapat dijangkau, mencoba cadangan cloud:', pgErr);
   }
 
-  // 2. Fallback: Public Raw CDN
+  // 2. Fallback: Public Raw CDN / Gist
   if (!fetchedNews) {
     try {
       const rawRes = await fetch(CLOUD_GIST_RAW_URL + '?t=' + Date.now(), { cache: 'no-store' });
@@ -341,7 +404,6 @@ async function syncNewsFromServer() {
   }
 
   if (fetchedNews && Array.isArray(fetchedNews)) {
-    // Normalize photos
     fetchedNews.forEach(b => {
       if (!b.images || !Array.isArray(b.images) || b.images.length === 0) {
         b.images = b.image ? [b.image] : ['assets/images/padiatapa-bainaa-1.jpg'];
@@ -349,9 +411,8 @@ async function syncNewsFromServer() {
     });
 
     const currentData = getTorilinoData();
-    // Compare if content is different
     if (JSON.stringify(fetchedNews) !== JSON.stringify(currentData.berita)) {
-      console.log('[Torilino Cloud Sync] Berita terbaru disinkronkan dari server:', fetchedNews.length, 'berita');
+      console.log('[Torilino PostgreSQL] Memperbarui tampilan lokal dengan data terbaru dari PostgreSQL...');
       currentData.berita = fetchedNews;
       TORILINO_DEFAULT_DATA.berita = JSON.parse(JSON.stringify(fetchedNews));
       saveTorilinoData(currentData, true);
@@ -362,13 +423,13 @@ async function syncNewsFromServer() {
   return null;
 }
 
-// Save modified data to localStorage and auto-sync news to server
+// Save modified data to localStorage and auto-sync news to PostgreSQL
 function saveTorilinoData(data, skipCloud) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     window.dispatchEvent(new Event('torilino-data-updated'));
 
-    // Otomatis sinkronkan berita ke server cloud publik
+    // Otomatis sinkronkan berita ke database PostgreSQL
     if (!skipCloud && data && data.berita && typeof syncNewsToServer === 'function') {
       syncNewsToServer(data.berita);
     }
