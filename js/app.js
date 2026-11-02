@@ -12,6 +12,28 @@ document.addEventListener('DOMContentLoaded', () => {
     renderPublicWebsite();
   });
 
+  // Background Cloud Sync: Auto-fetches newest news from server so any visitor gets real-time updates
+  async function syncFromCloudServer() {
+    try {
+      if (typeof CLOUD_SYNC_URL === 'undefined') return;
+      const res = await fetch(CLOUD_SYNC_URL + '?t=' + Date.now(), { cache: 'no-store' });
+      if (res.ok) {
+        const cloudData = await res.json();
+        if (cloudData && cloudData.berita && Array.isArray(cloudData.berita)) {
+          const currentData = getTorilinoData();
+          if (JSON.stringify(cloudData.berita) !== JSON.stringify(currentData.berita)) {
+            currentData.berita = cloudData.berita;
+            saveTorilinoData(currentData, true);
+            renderPublicWebsite();
+          }
+        }
+      }
+    } catch (e) {
+      // Offline fallback
+    }
+  }
+  syncFromCloudServer();
+
   // 1. Mobile Menu Toggle & Backdrop Overlay
   const mobileToggle = document.getElementById('mobileToggle');
   const navMenu = document.getElementById('navMenu');

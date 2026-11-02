@@ -737,7 +737,7 @@ document.addEventListener('DOMContentLoaded', () => {
     data.berita = data.berita.filter(b => b.id !== id);
     saveTorilinoData(data);
     renderAdminBeritaList(data.berita);
-    showToast('Berita berhasil dihapus.', 'warning');
+    showToast('Berita berhasil dihapus dari web & server cloud.', 'warning');
   };
 
   // Save Berita (Add or Edit)
