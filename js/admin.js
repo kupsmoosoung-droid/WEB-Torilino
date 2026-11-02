@@ -1,4 +1,4 @@
-﻿/**
+/**
  * SANGGAR SENI TORILINO - ADMIN PANEL CONTROLLER
  * Full administrative suite to edit and manage:
  * - Logo & Identity
