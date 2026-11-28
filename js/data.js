@@ -1,4 +1,4 @@
-﻿/**
+/**
  * SANGGAR SENI TORILINO - DATA MANAGEMENT STORE
  * Handles default data state, localStorage persistence, and CRUD sync
  */
