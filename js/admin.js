@@ -330,10 +330,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Initialize upload tools for Logo, Karya, and Berita
+  // Initialize upload tools for Logo and Karya (Berita uses its own multi-photo uploader below)
   setupImageUploader('admUploadLogoInput', 'admLogoUrl', 'admLogoPreview', 'admLogoUploadBadge');
   setupImageUploader('admUploadKaryaInput', 'karyaFormImage', 'karyaImagePreview', 'admKaryaUploadBadge');
-  setupImageUploader('admUploadBeritaInput', 'beritaFormImage', 'beritaImagePreview', 'admBeritaUploadBadge');
 
   // Preset Image Selector Buttons
   document.querySelectorAll('.btn-use-preset').forEach(btn => {
@@ -659,8 +658,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const img = new Image();
         img.onload = function() {
           const canvas = document.createElement('canvas');
-          const MAX_WIDTH = 1200;
-          const MAX_HEIGHT = 800;
+          const MAX_WIDTH = 900;
+          const MAX_HEIGHT = 600;
           let width = img.width;
           let height = img.height;
 
@@ -679,7 +678,7 @@ document.addEventListener('DOMContentLoaded', () => {
           canvas.height = Math.round(height);
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.72);
 
           if (currentBeritaPhotos.length < 5) {
             currentBeritaPhotos.push(compressedDataUrl);
@@ -747,26 +746,25 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('beritaEditModal').classList.add('active');
   };
 
-  // Delete Berita
   // Delete Berita with Cloud Server & PostgreSQL synchronization
   window.deleteBerita = async function(id) {
     if (!confirm('Apakah Anda yakin ingin menghapus berita ini secara permanen dari website dan server publik?')) return;
     const data = getTorilinoData();
     data.berita = data.berita.filter(b => b.id !== id);
-    saveTorilinoData(data);
+    saveTorilinoData(data, true);
     renderAdminBeritaList(data.berita);
     showToast('Menghapus berita dari server database...', 'info');
     try {
-      if (typeof syncNewsToServer === 'function') {
-        const res = await syncNewsToServer(data.berita);
-        if (res && res.success) {
-          showToast('Berita berhasil dihapus dari website dan server database.', 'warning');
-        } else {
-          showToast('Berita dihapus di browser lokal. Sedang menyinkronkan ke server.', 'info');
-        }
+      const res = (typeof deleteNewsItemFromServer === 'function')
+        ? await deleteNewsItemFromServer(id)
+        : (typeof syncNewsToServer === 'function' ? await syncNewsToServer(data.berita) : null);
+      if (res && res.success) {
+        showToast('Berita berhasil dihapus dari website dan server database.', 'warning');
+      } else {
+        showToast('Gagal menghapus berita dari server database. Silakan coba lagi.', 'error');
       }
     } catch (e) {
-      showToast('Berita dihapus di browser lokal.', 'info');
+      showToast('Gagal menghubungi server saat menghapus berita.', 'error');
     }
   };
 
@@ -800,24 +798,22 @@ document.addEventListener('DOMContentLoaded', () => {
       data.berita.unshift(newBerita);
     }
 
-    saveTorilinoData(data);
+    saveTorilinoData(data, true);
     renderAdminBeritaList(data.berita);
     document.getElementById('beritaEditModal').classList.remove('active');
 
     showToast('Menyimpan berita ke server database publik...', 'info');
     try {
-      if (typeof syncNewsToServer === 'function') {
-        const res = await syncNewsToServer(data.berita);
-        if (res && res.success) {
-          showToast('Berhasil! Berita tersimpan di database & langsung tayang untuk semua pengunjung.', 'success');
-        } else {
-          showToast('Berita tersimpan secara lokal. Sinkronisasi database sedang berjalan.', 'info');
-        }
+      const res = (typeof saveNewsItemToServer === 'function')
+        ? await saveNewsItemToServer(newBerita)
+        : (typeof syncNewsToServer === 'function' ? await syncNewsToServer(data.berita) : null);
+      if (res && res.success) {
+        showToast('Berhasil! Berita tersimpan di database & langsung tayang untuk semua pengunjung.', 'success');
       } else {
-        showToast('Berita tersimpan di browser lokal.', 'success');
+        showToast('Gagal menyimpan berita ke database server. Silakan periksa koneksi atau ukuran foto.', 'error');
       }
     } catch (err) {
-      showToast('Berita tersimpan di browser lokal.', 'info');
+      showToast('Gagal terhubung ke server database saat menyimpan berita.', 'error');
     }
   });
   // 8. MISI & PENGURUS HELPERS

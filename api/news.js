@@ -53,7 +53,8 @@ export default async function handler(req, res) {
             author: row.author,
             summary: row.summary,
             content: row.content,
-            image: row.image || imgs[0],
+            // Omit duplicate base64 cover in `image`; client derives `image = images[0]`
+            image: (row.image && row.image !== imgs[0]) ? row.image : '',
             images: imgs
           };
         });
@@ -113,6 +114,55 @@ export default async function handler(req, res) {
         }
       }
 
+      // Single-article upsert (avoids Vercel 4.5MB payload limit)
+      if (payload && payload.action === 'upsert' && payload.item && payload.item.id) {
+        const item = payload.item;
+        const imgsArr = (Array.isArray(item.images) && item.images.length > 0)
+          ? item.images
+          : (item.image ? [item.image] : ['assets/images/padiatapa-bainaa-1.jpg']);
+        const imagesJson = JSON.stringify(imgsArr);
+
+        if (!hasPg) {
+          return res.status(500).json({
+            success: false,
+            message: 'Database PostgreSQL belum terkonfigurasi.'
+          });
+        }
+
+        await executeQuery(`
+          INSERT INTO berita (id, title, category, date, author, summary, content, image, images, updated_at)
+          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::jsonb, CURRENT_TIMESTAMP)
+          ON CONFLICT (id) DO UPDATE SET
+            title = EXCLUDED.title,
+            category = EXCLUDED.category,
+            date = EXCLUDED.date,
+            author = EXCLUDED.author,
+            summary = EXCLUDED.summary,
+            content = EXCLUDED.content,
+            image = EXCLUDED.image,
+            images = EXCLUDED.images,
+            updated_at = CURRENT_TIMESTAMP;
+        `, [
+          item.id,
+          item.title,
+          item.category || 'Berita',
+          item.date || '',
+          item.author || 'Humas Sanggar Torilino',
+          item.summary || '',
+          item.content || item.summary || '',
+          '',
+          imagesJson
+        ]);
+
+        return res.status(200).json({
+          success: true,
+          message: 'Berita berhasil disimpan permanen ke PostgreSQL!',
+          id: item.id,
+          engine: 'PostgreSQL',
+          timestamp: new Date().toISOString()
+        });
+      }
+
       let newsList = null;
       if (Array.isArray(payload)) {
         newsList = payload;
@@ -123,55 +173,54 @@ export default async function handler(req, res) {
       } else {
         return res.status(400).json({
           success: false,
-          message: 'Format payload tidak valid. Harap sertakan array berita.'
+          message: 'Format payload tidak valid. Harap sertakan item atau array berita.'
         });
       }
 
       // If PostgreSQL is configured, update PostgreSQL tables
       if (hasPg) {
-        try {
-          const currentIds = newsList.map(n => n.id);
+        const currentIds = newsList.map(n => n.id);
 
-          // Delete articles that were removed in the admin panel
-          if (currentIds.length > 0) {
-            await executeQuery(`
-              DELETE FROM berita
-              WHERE id NOT IN (${currentIds.map((_, i) => `$${i + 1}`).join(', ')});
-            `, currentIds);
-          } else {
-            await executeQuery('DELETE FROM berita;');
-          }
+        // Delete articles that were removed in the admin panel
+        if (currentIds.length > 0) {
+          await executeQuery(`
+            DELETE FROM berita
+            WHERE id NOT IN (${currentIds.map((_, i) => `$${i + 1}`).join(', ')});
+          `, currentIds);
+        } else {
+          await executeQuery('DELETE FROM berita;');
+        }
 
-          // Insert or update each article
-          for (const item of newsList) {
-            const imagesJson = JSON.stringify(item.images || (item.image ? [item.image] : ['assets/images/padiatapa-bainaa-1.jpg']));
-            await executeQuery(`
-              INSERT INTO berita (id, title, category, date, author, summary, content, image, images, updated_at)
-              VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::jsonb, CURRENT_TIMESTAMP)
-              ON CONFLICT (id) DO UPDATE SET
-                title = EXCLUDED.title,
-                category = EXCLUDED.category,
-                date = EXCLUDED.date,
-                author = EXCLUDED.author,
-                summary = EXCLUDED.summary,
-                content = EXCLUDED.content,
-                image = EXCLUDED.image,
-                images = EXCLUDED.images,
-                updated_at = CURRENT_TIMESTAMP;
-            `, [
-              item.id,
-              item.title,
-              item.category || 'Berita',
-              item.date || '',
-              item.author || 'Humas Sanggar Torilino',
-              item.summary || '',
-              item.content || item.summary || '',
-              item.image || '',
-              imagesJson
-            ]);
-          }
-        } catch (pgWriteErr) {
-          console.error('[API News POST PostgreSQL Error]:', pgWriteErr);
+        // Insert or update each article (store cover only in images[0] to avoid duplication)
+        for (const item of newsList) {
+          const imgsArr = (Array.isArray(item.images) && item.images.length > 0)
+            ? item.images
+            : (item.image ? [item.image] : ['assets/images/padiatapa-bainaa-1.jpg']);
+          const imagesJson = JSON.stringify(imgsArr);
+          await executeQuery(`
+            INSERT INTO berita (id, title, category, date, author, summary, content, image, images, updated_at)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::jsonb, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO UPDATE SET
+              title = EXCLUDED.title,
+              category = EXCLUDED.category,
+              date = EXCLUDED.date,
+              author = EXCLUDED.author,
+              summary = EXCLUDED.summary,
+              content = EXCLUDED.content,
+              image = EXCLUDED.image,
+              images = EXCLUDED.images,
+              updated_at = CURRENT_TIMESTAMP;
+          `, [
+            item.id,
+            item.title,
+            item.category || 'Berita',
+            item.date || '',
+            item.author || 'Humas Sanggar Torilino',
+            item.summary || '',
+            item.content || item.summary || '',
+            '',
+            imagesJson
+          ]);
         }
       }
 
